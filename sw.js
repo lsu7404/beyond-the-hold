@@ -1,8 +1,27 @@
-// 게임을 수정해서 다시 올릴 때는 아래 버전 이름을 바꾸세요 (예: crux-v2)
-const C='crux-v1.4';
-const FILES=['./','./index.html','./three.module.min.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)));self.skipWaiting()});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))));self.clients.claim()});
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);
- if(u.origin===location.origin){e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp));return res})))}
- else e.respondWith(fetch(e.request).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp));return res}).catch(()=>caches.match(e.request)))});
+// CRUX service worker — V1.5
+const CACHE='crux-v1.5';
+const CORE=['./','./index.html','./manifest.json'];
+self.addEventListener('install',e=>{
+  e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()));
+});
+self.addEventListener('activate',e=>{
+  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
+});
+self.addEventListener('fetch',e=>{
+  const r=e.request;
+  if(r.method!=='GET')return;
+  const same=new URL(r.url).origin===self.location.origin;
+  if(same){
+    // 우리 파일: 네트워크 우선(업데이트 즉시 반영), 오프라인이면 캐시
+    e.respondWith(fetch(r).then(res=>{
+      if(res.ok){const cp=res.clone();caches.open(CACHE).then(c=>c.put(r,cp))}
+      return res;
+    }).catch(()=>caches.match(r).then(m=>m||(r.mode==='navigate'?caches.match('./index.html'):undefined))));
+  }else{
+    // three.js CDN·폰트: 캐시 우선, 없으면 받아서 저장
+    e.respondWith(caches.match(r).then(m=>m||fetch(r).then(res=>{
+      if(res.ok||res.type==='opaque'){const cp=res.clone();caches.open(CACHE).then(c=>c.put(r,cp))}
+      return res;
+    })));
+  }
+});

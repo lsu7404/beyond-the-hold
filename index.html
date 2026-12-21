@@ -2,16 +2,11 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
-<link rel="manifest" href="manifest.webmanifest">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#14161a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="CRUX">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="icon-192.png">
-
+<link rel="manifest" href="manifest.json">
 <title>CRUX : Beyond the Hold</title>
 <meta name="claude:search" content="CRUX : Beyond the Hold는 브라우저에서 플레이하는 3D 실내 볼더링 시뮬레이션 게임입니다. 수직벽과 30도 오버행에서 손발을 하나씩 골라 홀드로 옮기고, 힐훅·토훅·드롭니·플래깅과 타이밍 게이지 다이노로 완등에 도전합니다. 루트 세터 모드에서 홀드를 직접 배치해 나만의 루트를 만들 수 있는 클라이밍 게임입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -92,15 +87,13 @@ body.touch #cc{top:0;bottom:0;right:0;width:min(440px,62vw)}
 body.touch #cc .card{border-radius:0;padding:10px 12px}body.touch #cc .card>.row:last-child{position:sticky;bottom:-10px;background:#16181d;padding:8px 0}
 @media(orientation:landscape){body.touch #tut{left:auto;right:8px;transform:none;width:min(330px,42vw);top:76px}}
 @media(orientation:portrait){body.touch #cc{width:100vw;top:36vh}body.touch #tut,body.touch #dyn{width:calc(100vw - 16px)!important;top:56px}}
-@media (display-mode:fullscreen),(display-mode:standalone){#fsB{display:none!important}}
-html,body{overscroll-behavior:none}
 </style>
 </head>
 <body>
 <div id="load">CRUX 로딩 중…</div>
 <div id="mbar"><button id="menuB2" aria-label="메뉴">☰</button><span id="mRoute"></span><button id="fsB" aria-label="전체화면">⛶</button></div>
 <div id="left"><button id="drawX" class="tOnly">✕ 메뉴 닫기</button>
-<div id="top" class="card"><h1>CRUX <b>:</b> BEYOND THE HOLD <button id="menuB" class="mOnly" aria-label="메뉴">☰ 메뉴</button></h1><div class="sub">V1.4 · <span id="who"></span></div><div id="routes"></div><div id="topBtns"><button id="ccB">☺ 캐릭터</button><button id="rkB">🏆 내 기록</button><button id="setB">✎ 세터</button><button id="tutB">📘 튜토리얼</button></div></div>
+<div id="top" class="card"><h1>CRUX <b>:</b> BEYOND THE HOLD <button id="menuB" class="mOnly" aria-label="메뉴">☰ 메뉴</button></h1><div class="sub">V1.5 · <span id="who"></span></div><div id="routes"></div><div id="topBtns"><button id="ccB">☺ 캐릭터</button><button id="rkB">🏆 내 기록</button><button id="setB">✎ 세터</button><button id="tutB">📘 튜토리얼</button><button id="sndB">🔊 소리 켬</button><button id="vibB">📳 진동 켬</button></div></div>
 <div id="rank" class="card"><div style="font-weight:700">🏆 내 기록 TOP 5 · <span id="rkT"></span></div><ol id="rkL"></ol><div class="sub" id="rkS"></div></div>
 <div id="setter" class="card"></div>
 <div id="limbs" class="card"></div>
@@ -115,7 +108,7 @@ html,body{overscroll-behavior:none}
 <div id="ov"><div class="card"><h2 id="ovT"></h2><p id="ovP"></p><button id="ovB">다시 시작 (R)</button></div></div>
 <canvas id="c"></canvas>
 <script type="module">
-import * as THREE from './three.module.min.js';
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 {
 document.getElementById('load').remove();
 const TOUCH=matchMedia('(pointer:coarse)').matches||Math.min(innerWidth,innerHeight)<520;if(TOUCH)document.body.classList.add('touch');
@@ -433,6 +426,52 @@ function ik(root,tgt,a,b,pole,mid,end){
  const pp=pole.clone().addScaledVector(dir,-pole.dot(dir));if(pp.lengthSq()<1e-6)pp.set(0,0,1);pp.normalize();
  mid.copy(root).addScaledVector(dir,a*ca).addScaledVector(pp,a*sa);end.copy(root).addScaledVector(dir,d)}
 
+// ---------- feel: sound / vibration / chalk / camera shake ----------
+const FX=Object.assign({snd:1,vib:1},LS.get('crux.fx.v1')||{});
+const REDUCE=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let AC=null,MG=null,NB=null,shk=0;
+function audioInit(){
+ if(AC){if(AC.state==='suspended')AC.resume();return}
+ try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C();MG=AC.createGain();MG.gain.value=.55;MG.connect(AC.destination);
+  NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){AC=null}}
+['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,audioInit,{passive:true}));
+function nz(t,dur,f,q,vol,type='bandpass',f2){const s=AC.createBufferSource();s.buffer=NB;s.loop=true;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+dur);fl.Q.value=q;
+ const g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl);fl.connect(g);g.connect(MG);s.start(t,Math.random());s.stop(t+dur+.03)}
+function tn(t,dur,f,f2,vol,type='sine'){const o=AC.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+ const g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(MG);o.start(t);o.stop(t+dur+.03)}
+const snd=fn=>(...a)=>{if(!FX.snd||!AC)return;if(AC.state==='suspended'){AC.resume();return}try{fn(AC.currentTime+.005,...a)}catch(e){}};
+const rv=()=>.9+Math.random()*.25;
+const SFX={
+ grab:snd((t,ty)=>{const r=rv(),big=ty==='volume'?.6:ty==='jug'?.8:1;
+  nz(t,.1,2300*r,.8,.22,'bandpass',900);tn(t+.01,.07,190*r*big,90,.4);if(ty==='sloper'||ty==='volume')nz(t,.16,1400,.6,.12,'bandpass',500)}),
+ foot:snd(t=>{const r=rv();nz(t,.05,1500*r,2.4,.16);tn(t,.05,150*r,70,.26)}),
+ whoosh:snd((t,big)=>{nz(t,big?.4:.25,350,1.1,big?.32:.2,'bandpass',big?2600:1800)}),
+ land:snd((t,p=1)=>{tn(t,.28,120,38,.75*p);nz(t,.2,420,.7,.42*p,'lowpass',90)}),
+ slip:snd(t=>{nz(t,.3,3200,1,.24,'bandpass',420)}),
+ fall:snd(t=>{tn(t,.55,480,80,.16,'triangle');nz(t,.4,1800,.8,.1,'bandpass',300)}),
+ send:snd(t=>{[523,659,784,1047].forEach((f,i)=>tn(t+i*.11,.28,f,f*1.002,.2,'triangle'))})};
+function vib(p){if(FX.vib&&navigator.vibrate){try{navigator.vibrate(p)}catch(e){}}}
+function shake(a){if(FX.vib&&!REDUCE)shk=Math.max(shk,a)}
+// chalk dust particles (pool)
+const CHN=160,chPos=new Float32Array(CHN*3),chA=new Float32Array(CHN),chS=new Float32Array(CHN),chVel=new Float32Array(CHN*3),chL=new Float32Array(CHN),chM=new Float32Array(CHN);
+const chG=new THREE.BufferGeometry();chG.setAttribute('position',new THREE.BufferAttribute(chPos,3));chG.setAttribute('a',new THREE.BufferAttribute(chA,1));chG.setAttribute('sz',new THREE.BufferAttribute(chS,1));
+const chMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{sc:{value:600}},
+ vertexShader:'uniform float sc;attribute float a;attribute float sz;varying float va;void main(){va=a;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=sz*sc/max(.1,-mv.z);gl_Position=projectionMatrix*mv;}',
+ fragmentShader:'varying float va;void main(){float d=length(gl_PointCoord-.5)*2.;float al=smoothstep(1.,.15,d)*va;if(al<.01)discard;gl_FragColor=vec4(.96,.94,.9,al);}'});
+const chPts=new THREE.Points(chG,chMat);chPts.frustumCulled=false;chPts.renderOrder=8;scene.add(chPts);let chI=0;
+function chalk(p,n,pw,nrm){for(let k=0;k<n;k++){const i=chI=(chI+1)%CHN,o=i*3,sp=.12+.3*pw*Math.random();
+  chPos[o]=p.x;chPos[o+1]=p.y;chPos[o+2]=p.z;
+  chVel[o]=(Math.random()-.5)*sp*2+nrm.x*.15;chVel[o+1]=(Math.random()-.3)*sp*1.6+nrm.y*.15;chVel[o+2]=(Math.random()-.5)*sp*2+nrm.z*.15;
+  chM[i]=chL[i]=.6+Math.random()*.6;chS[i]=.035+Math.random()*.045}}
+function chalkTick(dt){let any=false;for(let i=0;i<CHN;i++){if(chL[i]<=0){if(chA[i]){chA[i]=0;any=true}continue}any=true;const o=i*3;chL[i]-=dt;
+  chVel[o]*=1-1.6*dt;chVel[o+1]=chVel[o+1]*(1-1.6*dt)-.45*dt;chVel[o+2]*=1-1.6*dt;
+  chPos[o]+=chVel[o]*dt;chPos[o+1]+=chVel[o+1]*dt;chPos[o+2]+=chVel[o+2]*dt;
+  const f=Math.max(0,chL[i]/chM[i]);chA[i]=.75*f;chS[i]+=.03*dt}
+ if(any){chG.attributes.position.needsUpdate=chG.attributes.a.needsUpdate=chG.attributes.sz.needsUpdate=true}
+ chMat.uniforms.sc.value=ren.domElement.height*1.07}
+function onGrab(i,h,strong){const l=L[i];if(l.hand){SFX.grab(h.type);chalk(contactPt(i,h),strong?18:8,strong?1.6:.7,h.pan.n);vib(strong?30:10)}else SFX.foot()}
+function fxSlip(){SFX.slip();vib([25,30,25])}
+
 // ---------- game state ----------
 let dynMode=false,dyn=null,tech='toe',stab=1,barnT=0,P=V(),F={u:V(0,1,0),n:V(0,0,1)},state='play',route=0,sel=0,moves=0,t0=0,tNow=0,fallV=0;
 function reset(ri=route){
@@ -448,7 +487,7 @@ function reset(ri=route){
  P=solve(cs,P,300).P;pose(0);renderRoutes();
  camS.th=ri===2||ri===7?0:ROUTES[ri].start[0].pan.id?.35:-.25;camS.tgt.copy(P)}
 function toast(s){const t=$('toast');t.textContent=s;t.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.opacity=0,1800)}
-function fall(why){if(['fall','fallen','sent'].includes(state))return;$('dyn').style.display='none';dyn=null;state='fall';fallV=0;L.forEach(l=>{l.hold=null;l.mv=null;l.flag=false;l.knee=null});fall.why=why}
+function fall(why){if(['fall','fallen','sent'].includes(state))return;$('dyn').style.display='none';dyn=null;state='fall';fallV=0;L.forEach(l=>{l.hold=null;l.mv=null;l.flag=false;l.knee=null});fall.why=why;SFX.fall();vib(35)}
 function startMove(h){
  if(state!=='play')return;const l=L[sel],md=l.hand?'toe':tech;
  if(l.mv)return toast(l.nm+' 이동 중');
@@ -477,7 +516,7 @@ function startDyn(h){
 function launch(){
  if(state!=='charge')return;const d=dyn,l=L[d.li],v=d.v;$('dyn').style.display='none';
  d.diff=v-d.ps;d.res=Math.abs(d.diff)<=d.tol?'ok':d.diff<0?'short':d.diff>d.tol*2.5?'slip':'over';
- d.P0=P.clone();d.t=0;moves++;
+ d.P0=P.clone();d.t=0;moves++;SFX.whoosh(d.kind==='dyno');vib(14);
  if(d.kind==='dyno')L.forEach((o,i)=>{if(i!==d.li){o.hold=null;o.flag=false;o.mv=null}});
  l.mv={from:l.end.clone(),h:d.h,t:0,mode:'toe',reach:d.res==='short'?.7:1};l.hold=null;l.flag=false;
  if(d.h2){const l2=L[d.li^1];l2.mv={from:l2.end.clone(),h:d.h2,t:0,mode:'toe',reach:d.res==='short'?.7:1};l2.hold=null;d.h2.mesh.material.emissive.setHex(0)}state='flight'}
@@ -502,11 +541,11 @@ function update(dt){
  if(state==='flight'){tNow=(performance.now()-t0)/1000;flight(dt)}
  else if(state==='play'||state==='charge'){
   tNow=(performance.now()-t0)/1000;
-  L.forEach((l,i)=>{if(l.mv){l.mv.t+=dt/.45;if(l.mv.t>=1){l.hold=l.mv.h;l.mode=l.mv.mode;l.mv=null;
+  L.forEach((l,i)=>{if(l.mv){l.mv.t+=dt/.45;if(l.mv.t>=1){l.hold=l.mv.h;l.mode=l.mv.mode;l.mv=null;onGrab(i,l.hold,0);
    const m=L[i^1];if(!l.hand&&m.hold===l.hold&&l.mode!=='bike'&&m.mode!=='bike'){m.hold=null;m.knee=null;toast('발 교체: '+l.nm+' ↔ '+m.nm)}}}});
   // foot friction on overhang
   L.forEach((l,i)=>{if(!l.hand&&l.hold&&l.hold.pan.id&&(l.mode==='toe'||l.mode==='drop')&&!l.knee&&!(L[i^1].hold===l.hold&&L[i^1].mode==='bike')&&TYPES[l.hold.type].fs<.5){
-   toast(l.nm+' 미끄러짐: 오버행 '+TYPES[l.hold.type].nm+'는 토로 버티기 어렵습니다');l.hold=null;l.mode='toe';l.knee=null}});
+   fxSlip();toast(l.nm+' 미끄러짐: 오버행 '+TYPES[l.hold.type].nm+'는 토로 버티기 어렵습니다');l.hold=null;l.mode='toe';l.knee=null}});
   // grip load & fatigue (contact direction aware)
   const att=L.filter(l=>l.hold),hands=att.filter(l=>l.hand),feet=att.filter(l=>!l.hand),flags=L.filter(l=>l.flag);
   const oh=att.length?att.reduce((s,l)=>s+l.hold.pan.id,0)/att.length:0;
@@ -519,20 +558,20 @@ function update(dt){
   const span=(xs.length?Math.max(...xs)-Math.min(...xs):0)+(L.some(l=>l.mode==='bike'&&l.hold)||kb?.15:0);
   const barn=hands.length&&feet.length+flags.length?THREE.MathUtils.clamp((.25-span)/.25,0,1):0;
   stab+=(1-barn-stab)*Math.min(1,dt*4);
-  if(barn>.6){barnT+=dt;if(barnT>1.6){barnT=0;const w=hands.sort((a,b)=>a.st-b.st)[0];if(w){w.hold=null;toast('반도어! 몸이 돌아가며 '+w.nm+'이 빠졌습니다')}}}else barnT=0;
+  if(barn>.6){barnT+=dt;if(barnT>1.6){barnT=0;const w=hands.sort((a,b)=>a.st-b.st)[0];if(w){w.hold=null;fxSlip();toast('반도어! 몸이 돌아가며 '+w.nm+'이 빠졌습니다')}}}else barnT=0;
   for(const l of L){if(!l.hand)continue;
    if(l.hold){const T=TYPES[l.hold.type],share=(1-feetSup)/hands.length;
     l.load=share;l.st-=(share*2*T.drain*(T.slope&&l.hold.pan.id?1.5:1)*(1+barn*2.5)*B.gm*9-1)*dt;
-    if(l.st<=0){l.st=0;l.hold=null;toast('펌핑! '+l.nm+'이 미끄러졌습니다')}}
+    if(l.st<=0){l.st=0;l.hold=null;fxSlip();toast('펌핑! '+l.nm+'이 미끄러졌습니다')}}
    else{l.load=0;l.st=Math.min(100,l.st+B.rec*dt)}l.st=Math.min(100,l.st)}
   if(!L.some(l=>l.hand&&l.hold)&&!kb)fall(L.some(l=>l.hand&&l.st<=0)?'악력이 모두 소진되었습니다':'손이 모두 홀드에서 떨어졌습니다');
   const R=ROUTES[route];
-  if(state==='play'&&L[0].hold===R.top&&L[1].hold===R.top){state='sent';if(route===7){tutDone();return}const rk=addRecord(+tNow.toFixed(1),moves);
+  if(state==='play'&&L[0].hold===R.top&&L[1].hold===R.top){state='sent';SFX.send();vib([20,40,20,40,90]);if(route===7){tutDone();return}const rk=addRecord(+tNow.toFixed(1),moves);
    showOv('완등!',`${CH.name} · ${R.nm} · ${tNow.toFixed(1)}초 · ${moves}무브 · ${rk===0?'개인 최고 기록!':rk>0?'내 기록 '+(rk+1)+'위':'TOP 5 밖'}`);if(rk>=0)openRank(true)}
   const sol=solve(contacts(),P,20);P.lerp(sol.P,1-Math.exp(-8*dt));
  }else if(state==='fall'){
   fallV+=9.8*dt;P.y-=fallV*dt;P.addScaledVector(F.n,.5*dt);
-  if(P.y<=MAT_TOP+.55){P.y=MAT_TOP+.55;state='fallen';showOv('추락',fall.why+(route===7?' — 다시 시작하면 튜토리얼이 처음부터 이어집니다':''))}}
+  if(P.y<=MAT_TOP+.55){P.y=MAT_TOP+.55;state='fallen';SFX.land(1.1);shake(.12);vib([60,40,90]);showOv('추락',fall.why+(route===7?' — 다시 시작하면 튜토리얼이 처음부터 이어집니다':''))}}
  pose(dt)}
 function flight(dt){
  const d=dyn,l=L[d.li],l2=d.h2?L[d.li^1]:null;d.t=Math.min(1,d.t+dt/(d.kind==='dyno'?.6:.42));l.mv.t=d.t;if(l2&&l2.mv)l2.mv.t=d.t;
@@ -541,11 +580,13 @@ function flight(dt){
  if(d.t<1)return;
  l.mv=null;if(l2)l2.mv=null;state='play';dyn=null;
  if(d.res==='ok'||d.res==='over'){l.hold=d.h;l.mode='toe';if(l2){l2.hold=d.h2;l2.mode='toe'}
+  {const dy=d.kind==='dyno',ov=d.res==='over';onGrab(d.li,d.h,1);if(l2)onGrab(d.li^1,d.h2,1);
+   if(dy){SFX.land(ov?1.2:1);shake(ov?.1:.065);vib(ov?[50,30,70]:[40,25,55])}else{SFX.land(.5);shake(.02);vib(22)}}
   if(d.res==='over'){l.st=Math.max(1,l.st-25);toast('과한 힘! 잡았지만 악력을 크게 썼습니다')}else toast((d.h2?'코디네이션 ':'')+d.nm+' 성공!');
   const cut=catchFix(d.li);if(cut.length)setTimeout(()=>toast(cut.join('·')+' 떨어짐 (몸이 늘어남)'),900)}
  else{const why=d.res==='short'?'힘이 부족해 닿지 않았습니다':'너무 세게 뛰어 홀드에서 튕겨 나갔습니다';
   if(d.kind==='dyno')fall('다이노 실패: '+why);
-  else{L.forEach(o=>{if(o.hand&&o.hold)o.st=Math.max(0,o.st-8)});toast('데드포인트 실패: '+why)}}}
+  else{L.forEach(o=>{if(o.hand&&o.hold)o.st=Math.max(0,o.st-8)});fxSlip();toast('데드포인트 실패: '+why)}}}
 function pose(dt){
  const cs=contacts();if(cs.length)F=frameOf(cs.map(c=>c.h),P);
  const {hm}=means(cs),R=roots(P,F,hm);
@@ -596,6 +637,7 @@ function updCam(dt){
  const goal=state==='set'?camS.setT:state==='fall'||state==='fallen'?P.clone():P.clone().add(V(0,innerHeight>innerWidth?.6:.25,0));
  camS.tgt.lerp(goal,1-Math.exp(-3*dt));
  const c=Math.cos(camS.ph);cam.position.set(Math.sin(camS.th)*c,Math.sin(camS.ph),Math.cos(camS.th)*c).multiplyScalar(camS.dist).add(camS.tgt);
+ if(shk>.0006){cam.position.x+=(Math.random()-.5)*shk;cam.position.y+=(Math.random()-.5)*shk;cam.position.z+=(Math.random()-.5)*shk;shk*=Math.exp(-8*dt)}else shk=0;
  if(cam.position.y<.4)cam.position.y=.4;cam.lookAt(camS.tgt);
  const cc=$('cc'),on=cc.style.display==='flex',W=innerWidth,H=innerHeight;
  if(on){const ox=W>H?cc.offsetWidth/2:0,oy=W>H?0:cc.offsetHeight/2;if(!cam.view||!cam.view.enabled||cam.view.offsetX!==ox||cam.view.offsetY!==oy||cam.view.fullWidth!==W)cam.setViewOffset(W,H,ox,oy,W,H)}
@@ -671,6 +713,10 @@ function ui(){
  {const b=(REC[RK()]||[])[0];$('best').textContent=b?(+b.t).toFixed(1)+'s':'—'}
  $('tm').textContent=(state==='play'?tNow:tNow).toFixed(1);$('mv').textContent=moves;
  const at=L.filter(l=>l.hold);$('wall').textContent=at.length?`${at[0].hold.pan.nm} · 접촉 ${at.length}점`:'공중'}
+
+function fxUI(){$('sndB').classList.toggle('on',!!FX.snd);$('sndB').textContent=FX.snd?'🔊 소리 켬':'🔇 소리 끔';$('vibB').classList.toggle('on',!!FX.vib);$('vibB').textContent=FX.vib?'📳 진동 켬':'📴 진동 끔'}
+$('sndB').onclick=()=>{FX.snd=FX.snd?0:1;LS.set('crux.fx.v1',FX);audioInit();fxUI();if(FX.snd)setTimeout(()=>SFX.grab('jug'),60)};
+$('vibB').onclick=()=>{FX.vib=FX.vib?0:1;LS.set('crux.fx.v1',FX);fxUI();if(FX.vib){if(!navigator.vibrate)toast('이 기기는 진동을 지원하지 않아 화면 흔들림만 적용됩니다');vib(30);shake(.05)}};fxUI();
 
 // ---------- route setter ----------
 const ROLE={'':'없음',lh:'왼손 시작',rh:'오른손 시작',h2:'양손 시작',lf:'왼발 시작',rf:'오른발 시작',top:'TOP'};
@@ -818,11 +864,11 @@ $('tutB').onclick=()=>{drawer(false);tutStart()};$('tutX').onclick=()=>{LS.set('
 // ---------- loop ----------
 let last=performance.now(),acc=0;
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
- update(dt);updCam(dt);tutTick();acc+=dt;if(acc>.2){acc=0;ui();if(hov)setHover(hov)}
+ update(dt);updCam(dt);chalkTick(dt);tutTick();acc+=dt;if(acc>.2){acc=0;ui();if(hov)setHover(hov)}
  ren.render(scene,cam);requestAnimationFrame(loop)}
 applyChar();buildDefault();reset(0);openChar();requestAnimationFrame(loop);
 }
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>
