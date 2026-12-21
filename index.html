@@ -93,13 +93,13 @@ body.touch #cc .card{border-radius:0;padding:10px 12px}body.touch #cc .card>.row
 <div id="load">CRUX 로딩 중…</div>
 <div id="mbar"><button id="menuB2" aria-label="메뉴">☰</button><span id="mRoute"></span><button id="fsB" aria-label="전체화면">⛶</button></div>
 <div id="left"><button id="drawX" class="tOnly">✕ 메뉴 닫기</button>
-<div id="top" class="card"><h1>CRUX <b>:</b> BEYOND THE HOLD <button id="menuB" class="mOnly" aria-label="메뉴">☰ 메뉴</button></h1><div class="sub">V1.5 · <span id="who"></span></div><div id="routes"></div><div id="topBtns"><button id="ccB">☺ 캐릭터</button><button id="rkB">🏆 내 기록</button><button id="setB">✎ 세터</button><button id="tutB">📘 튜토리얼</button><button id="sndB">🔊 소리 켬</button><button id="vibB">📳 진동 켬</button></div></div>
+<div id="top" class="card"><h1>CRUX <b>:</b> BEYOND THE HOLD <button id="menuB" class="mOnly" aria-label="메뉴">☰ 메뉴</button></h1><div class="sub">V1.6 · <span id="who"></span></div><div id="routes"></div><div id="topBtns"><button id="ccB">☺ 캐릭터</button><button id="rkB">🏆 내 기록</button><button id="setB">✎ 세터</button><button id="tutB">📘 튜토리얼</button><button id="sndB">🔊 소리 켬</button><button id="vibB">📳 진동 켬</button><button id="autoB" style="grid-column:1/-1">🎯 자동 선택 끔</button></div></div>
 <div id="rank" class="card"><div style="font-weight:700">🏆 내 기록 TOP 5 · <span id="rkT"></span></div><ol id="rkL"></ol><div class="sub" id="rkS"></div></div>
 <div id="setter" class="card"></div>
 <div id="limbs" class="card"></div>
 </div>
 <div id="stat" class="card">시간 <span id="tm">0.0</span>s · 무브 <span id="mv">0</span> · 최고 <span id="best">—</span><br>안정성 <span id="stb">100</span>%<div class="bar"><i id="stbar"></i></div><span id="wall" style="color:var(--dim)"></span></div>
-<div id="hint" class="card"><b>Q W A S</b> 손발 선택 · <b>Z X C V B N</b> 발 기술 · <b>F</b> 플래깅 · <b>먼 홀드 클릭</b> 다이노 · <b>클릭</b> 홀드로 이동 · <b>Space</b> 놓기 · <b>드래그</b> 카메라 회전 · <b>휠</b> 줌 · <b>R</b> 재시작 · <b>✎</b> 루트 세터<br>목표: 양손을 TOP 홀드(흰 테두리)에 매칭</div>
+<div id="hint" class="card"><b>Q W A S</b> 손발 선택 · <b>Z X C V B N</b> 발 기술 · <b>F</b> 플래깅 · <b>먼 홀드 클릭</b> 다이노 · <b>클릭</b> 홀드로 이동 · <b>손발 끝 드래그</b> 홀드에 놓기 · <b>Space</b> 놓기 · <b>드래그</b> 카메라 회전 · <b>휠</b> 줌 · <b>R</b> 재시작 · <b>✎</b> 루트 세터<br>목표: 양손을 TOP 홀드(흰 테두리)에 매칭</div>
 <div id="dyn" class="card" style="display:none;left:50%;bottom:78px;transform:translateX(-50%);width:min(340px,calc(100vw - 20px))"><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><div id="dynT" style="font-size:12px;flex:1"></div><button id="dynX" style="min-height:32px;padding:3px 10px">취소</button></div><div style="position:relative;height:16px;background:#3a3f48;border-radius:8px;overflow:hidden"><div id="dynZ" style="position:absolute;top:0;bottom:0;background:var(--ok);opacity:.8"></div><div id="dynN" style="position:absolute;top:-2px;bottom:-2px;width:4px;margin-left:-2px;background:#fff"></div></div></div>
 <div id="cc"></div>
 <div id="tut" class="card"><div class="tn" id="tutN"></div><div id="tutT"></div><div class="row"><button id="tutS">건너뛰기</button><button id="tutX">튜토리얼 끝내기</button></div></div>
@@ -427,7 +427,7 @@ function ik(root,tgt,a,b,pole,mid,end){
  mid.copy(root).addScaledVector(dir,a*ca).addScaledVector(pp,a*sa);end.copy(root).addScaledVector(dir,d)}
 
 // ---------- feel: sound / vibration / chalk / camera shake ----------
-const FX=Object.assign({snd:1,vib:1},LS.get('crux.fx.v1')||{});
+const FX=Object.assign({snd:1,vib:1,auto:0},LS.get('crux.fx.v1')||{});
 const REDUCE=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let AC=null,MG=null,NB=null,shk=0;
 function audioInit(){
@@ -449,6 +449,7 @@ const SFX={
  land:snd((t,p=1)=>{tn(t,.28,120,38,.75*p);nz(t,.2,420,.7,.42*p,'lowpass',90)}),
  slip:snd(t=>{nz(t,.3,3200,1,.24,'bandpass',420)}),
  fall:snd(t=>{tn(t,.55,480,80,.16,'triangle');nz(t,.4,1800,.8,.1,'bandpass',300)}),
+ warn:snd(t=>{tn(t,.08,900,760,.1,'square');tn(t+.13,.08,900,760,.1,'square')}),
  send:snd(t=>{[523,659,784,1047].forEach((f,i)=>tn(t+i*.11,.28,f,f*1.002,.2,'triangle'))})};
 function vib(p){if(FX.vib&&navigator.vibrate){try{navigator.vibrate(p)}catch(e){}}}
 function shake(a){if(FX.vib&&!REDUCE)shk=Math.max(shk,a)}
@@ -470,6 +471,10 @@ function chalkTick(dt){let any=false;for(let i=0;i<CHN;i++){if(chL[i]<=0){if(chA
  if(any){chG.attributes.position.needsUpdate=chG.attributes.a.needsUpdate=chG.attributes.sz.needsUpdate=true}
  chMat.uniforms.sc.value=ren.domElement.height*1.07}
 function onGrab(i,h,strong){const l=L[i];if(l.hand){SFX.grab(h.type);chalk(contactPt(i,h),strong?18:8,strong?1.6:.7,h.pan.n);vib(strong?30:10)}else SFX.foot()}
+const swO=V(),swV=V();
+function kick(a){const n=F.n,u=F.u;swV.addScaledVector(n,a*.9).addScaledVector(V(1,0,0),(Math.random()<.5?-1:1)*a*.5).addScaledVector(u,-a*.3)}
+function swayTick(dt){swV.addScaledVector(swO,-70*dt).addScaledVector(swV,-8*dt);swO.addScaledVector(swV,dt);if(swO.length()>.12)swO.setLength(.12)}
+const dragLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(),V()]),new THREE.LineBasicMaterial({color:0xffd23f,depthTest:false}));dragLine.renderOrder=9;dragLine.visible=false;dragLine.frustumCulled=false;scene.add(dragLine);
 function fxSlip(){SFX.slip();vib([25,30,25])}
 
 // ---------- game state ----------
@@ -481,7 +486,7 @@ function reset(ri=route){
  setEnv((ri>=3&&ri<7)||(ri===2&&custom.env==='rock'));
  setterUI(false);
  $('ovB').textContent='다시 시작 (R)';$('ovB').onclick=()=>reset();
- route=ri;state='play';dyn=null;$('dyn').style.display='none';moves=0;t0=performance.now();fallV=0;$('ov').style.display='none';
+ route=ri;state='play';swO.set(0,0,0);swV.set(0,0,0);dyn=null;$('dyn').style.display='none';moves=0;t0=performance.now();fallV=0;$('ov').style.display='none';
  const S=ROUTES[ri].start;L.forEach((l,i)=>{l.hold=S[i];l.mv=null;l.st=100;l.mode='toe';l.flag=false;l.knee=null});barnT=0;stab=1;
  const cs=contacts();const m=means(cs);P=m.hm.clone().lerp(m.fm,.6).addScaledVector(S[0].pan.n,.3);
  P=solve(cs,P,300).P;pose(0);renderRoutes();
@@ -495,7 +500,19 @@ function startMove(h){
  if(md==='kbar'){const r=canKnee(sel,h);if(!r.ok)return toast(l.nm+': '+r.why);l.knee=h;moves++;return toast(l.nm+' 니바! 무릎이 걸려 손을 쉴 수 있습니다')}
  const r=canReach(sel,h,md);if(!r.ok)return toast(l.nm+': '+r.why);
  l.mv={from:l.end.clone(),h,t:0,mode:md};l.hold=null;l.knee=null;l.flag=false;moves++}
-function clickHold(h,force){const l=L[sel];
+function autoPick(h){const cand=[];
+ L.forEach((l,i)=>{if(l.mv||l.hold===h)return;if(h.type==='foot'&&l.hand)return;
+  const md=l.hand?'toe':(tech==='kbar'?'toe':tech);if(!canReach(i,h,md).ok)return;
+  let sc=l.end.distanceTo(contactPt(i,h,md));
+  if(l.hand){if(h.pos.y<P.y-.15)sc+=.8}else{if(h.pos.y>P.y+.15)sc+=.8;if(h.type!=='foot')sc+=.1}
+  if(l.hold)sc+=.15;if((h.pos.x-P.x)*l.side<0)sc+=.12;cand.push([sc,i])});
+ cand.sort((a,b)=>a[0]-b[0]);return cand.length?cand[0][1]:-1}
+function clickHold(h,force,manual){
+ if(FX.auto&&!manual&&!force&&!dynMode&&!tut.on&&state==='play'&&(tech!=='kbar'||L[sel].hand)){
+  const i=autoPick(h);if(i>=0){sel=i;return startMove(h)}
+  const hs=[0,1].filter(i=>!L[i].mv&&planDyn(i,h).ok).sort((a,b)=>L[a].end.distanceTo(h.pos)-L[b].end.distanceTo(h.pos));
+  if(hs.length){sel=hs[0];return startDyn(h)}}
+ const l=L[sel];
  if(l.hand&&(dynMode||force))return startDyn(h);
  if(l.hand&&state==='play'&&!l.mv){const r=canReach(sel,h,'toe');if(!r.ok&&r.why==='닿지 않는 거리입니다'&&planDyn(sel,h).ok)return startDyn(h)}
  startMove(h)}
@@ -537,6 +554,7 @@ function release(){const l=L[sel];if(state!=='play'||!(l.hold||l.flag))return;if
 function update(dt){
  if(state==='set')return;
  if(state==='char'){camS.th+=dt*.15;pose(dt);return}
+ swayTick(dt);
  if(state==='charge'){dyn.t+=dt;const ph=(dyn.t/1.6)%1;dyn.v=ph<.5?ph*2:2-ph*2;$('dynN').style.left=dyn.v*100+'%'}
  if(state==='flight'){tNow=(performance.now()-t0)/1000;flight(dt)}
  else if(state==='play'||state==='charge'){
@@ -549,6 +567,7 @@ function update(dt){
   // grip load & fatigue (contact direction aware)
   const att=L.filter(l=>l.hold),hands=att.filter(l=>l.hand),feet=att.filter(l=>!l.hand),flags=L.filter(l=>l.flag);
   const oh=att.length?att.reduce((s,l)=>s+l.hold.pan.id,0)/att.length:0;
+  if(state==='play'){if(hands.length&&feet.length<(update.pf??0))kick(.22+.3*oh);update.pf=feet.length}
   const Rt=roots(P,F,means(contacts()).hm),base=.37-.17*oh;let fs=0;
   L.forEach((l,i)=>{if(l.hand||!l.hold)return;const up=contactPt(i,l.hold).sub(Rt.rt[i]).dot(F.u);
    l.sup=l.mode==='heel'?.12+.14*oh:l.mode==='thook'?.05+.13*oh:l.mode==='bike'?.2+.12*oh:l.mode==='drop'?base*1.1+.08*oh:base*THREE.MathUtils.clamp(-up/.5,.25,1);if(l.knee)l.sup+=.45+.2*oh;fs+=l.sup});
@@ -558,11 +577,12 @@ function update(dt){
   const span=(xs.length?Math.max(...xs)-Math.min(...xs):0)+(L.some(l=>l.mode==='bike'&&l.hold)||kb?.15:0);
   const barn=hands.length&&feet.length+flags.length?THREE.MathUtils.clamp((.25-span)/.25,0,1):0;
   stab+=(1-barn-stab)*Math.min(1,dt*4);
-  if(barn>.6){barnT+=dt;if(barnT>1.6){barnT=0;const w=hands.sort((a,b)=>a.st-b.st)[0];if(w){w.hold=null;fxSlip();toast('반도어! 몸이 돌아가며 '+w.nm+'이 빠졌습니다')}}}else barnT=0;
+  if(barn>.6){barnT+=dt;if(barnT>1.6){barnT=0;const w=hands.sort((a,b)=>a.st-b.st)[0];if(w){w.hold=null;fxSlip();kick(.45);toast('반도어! 몸이 돌아가며 '+w.nm+'이 빠졌습니다')}}}else barnT=0;
   for(const l of L){if(!l.hand)continue;
    if(l.hold){const T=TYPES[l.hold.type],share=(1-feetSup)/hands.length;
     l.load=share;l.st-=(share*2*T.drain*(T.slope&&l.hold.pan.id?1.5:1)*(1+barn*2.5)*B.gm*9-1)*dt;
-    if(l.st<=0){l.st=0;l.hold=null;fxSlip();toast('펌핑! '+l.nm+'이 미끄러졌습니다')}}
+    if(l.st<22&&!l.warn){l.warn=1;SFX.warn();vib([15,25,15])}else if(l.st>45)l.warn=0;
+    if(l.st<=0){l.st=0;l.hold=null;fxSlip();kick(.5);toast('펌핑! '+l.nm+'이 미끄러졌습니다')}}
    else{l.load=0;l.st=Math.min(100,l.st+B.rec*dt)}l.st=Math.min(100,l.st)}
   if(!L.some(l=>l.hand&&l.hold)&&!kb)fall(L.some(l=>l.hand&&l.st<=0)?'악력이 모두 소진되었습니다':'손이 모두 홀드에서 떨어졌습니다');
   const R=ROUTES[route];
@@ -581,15 +601,15 @@ function flight(dt){
  l.mv=null;if(l2)l2.mv=null;state='play';dyn=null;
  if(d.res==='ok'||d.res==='over'){l.hold=d.h;l.mode='toe';if(l2){l2.hold=d.h2;l2.mode='toe'}
   {const dy=d.kind==='dyno',ov=d.res==='over';onGrab(d.li,d.h,1);if(l2)onGrab(d.li^1,d.h2,1);
-   if(dy){SFX.land(ov?1.2:1);shake(ov?.1:.065);vib(ov?[50,30,70]:[40,25,55])}else{SFX.land(.5);shake(.02);vib(22)}}
+   kick(dy?(ov?1.1:.8):.25);if(dy){SFX.land(ov?1.2:1);shake(ov?.1:.065);vib(ov?[50,30,70]:[40,25,55])}else{SFX.land(.5);shake(.02);vib(22)}}
   if(d.res==='over'){l.st=Math.max(1,l.st-25);toast('과한 힘! 잡았지만 악력을 크게 썼습니다')}else toast((d.h2?'코디네이션 ':'')+d.nm+' 성공!');
   const cut=catchFix(d.li);if(cut.length)setTimeout(()=>toast(cut.join('·')+' 떨어짐 (몸이 늘어남)'),900)}
  else{const why=d.res==='short'?'힘이 부족해 닿지 않았습니다':'너무 세게 뛰어 홀드에서 튕겨 나갔습니다';
   if(d.kind==='dyno')fall('다이노 실패: '+why);
-  else{L.forEach(o=>{if(o.hand&&o.hold)o.st=Math.max(0,o.st-8)});fxSlip();toast('데드포인트 실패: '+why)}}}
+  else{L.forEach(o=>{if(o.hand&&o.hold)o.st=Math.max(0,o.st-8)});fxSlip();kick(.4);toast('데드포인트 실패: '+why)}}}
 function pose(dt){
  const cs=contacts();if(cs.length)F=frameOf(cs.map(c=>c.h),P);
- const {hm}=means(cs),R=roots(P,F,hm);
+ const {hm}=means(cs),Pv=P.clone().add(swO),R=roots(Pv,F,hm);
  L.forEach((l,i)=>{
   let tgt;
   const md=l.hold?l.mode:l.mv?l.mv.mode:l.flag?'flag':'toe';
@@ -597,6 +617,7 @@ function pose(dt){
   else if(l.flag)tgt=flagPt(l).addScaledVector(F.n,.1);
   else if(l.mv){const e=l.mv.t*l.mv.t*(3-2*l.mv.t);tgt=l.mv.from.clone().lerp(endTarget(i,l.mv.h,l.mv.mode),e*(l.mv.reach??1)).addScaledVector(F.n,.15*Math.sin(Math.PI*Math.min(1,l.mv.t)))}
   else tgt=l.hand?R.rt[i].clone().add(V(0,-.55,0)).addScaledVector(F.n,.1):R.rt[i].clone().add(V(0,-.85,0)).addScaledVector(F.n,.2);
+  if(l.hand&&l.hold&&l.st<35){const k=1-l.st/35,tm=performance.now();tgt.addScaledVector(F.u,Math.sin(tm*.05+i*2)*.014*k).addScaledVector(R.r,Math.cos(tm*.063+i)*.014*k)}
   const pole=l.hand?R.tu.clone().multiplyScalar(-.6).addScaledVector(R.r,.5*l.side).addScaledVector(F.n,.6)
    :md==='heel'?R.r.clone().multiplyScalar(.6*l.side).addScaledVector(R.tu,.6).addScaledVector(F.n,.5)
    :md==='thook'?F.n.clone().multiplyScalar(.8).addScaledVector(R.tu,.3)
@@ -617,8 +638,8 @@ function pose(dt){
    e.position.copy(l.end).addScaledVector(td,md==='thook'?.1:side?.07:.08).addScaledVector(F.u,md==='thook'?-.02:side?-.04:-.05);
    e.quaternion.setFromRotationMatrix(basis(V().crossVectors(F.u,td),F.u,td))}});
  const fw=V().crossVectors(R.r,R.tu);
- torso.position.copy(P).addScaledVector(R.tu,.6*B.sh);torso.quaternion.setFromRotationMatrix(basis(R.r,R.tu,fw));torso.scale.set(.33*B.sw/.19*B.th,.46*B.sh,.2*B.th);
- pelvis.position.copy(P).addScaledVector(R.tu,-.01);pelvis.quaternion.copy(torso.quaternion);pelvis.scale.set(3.3*B.hw*B.th,.09*B.k,.2*B.th);
+ torso.position.copy(Pv).addScaledVector(R.tu,.6*B.sh);torso.quaternion.setFromRotationMatrix(basis(R.r,R.tu,fw));torso.scale.set(.33*B.sw/.19*B.th,.46*B.sh,.2*B.th);
+ pelvis.position.copy(Pv).addScaledVector(R.tu,-.01);pelvis.quaternion.copy(torso.quaternion);pelvis.scale.set(3.3*B.hw*B.th,.09*B.k,.2*B.th);
  neck.position.copy(R.sc).addScaledVector(R.tu,.07*B.k);neck.quaternion.copy(torso.quaternion);neck.scale.setScalar(B.k);
  head.position.copy(R.sc).addScaledVector(R.tu,.19*B.k);head.scale.setScalar(B.k);
  {const lk=L.find(l=>l.mv)?.mv,lt=lk?endTarget(L.findIndex(l=>l.mv),lk.h,lk.mode):hov&&state==='play'?hov.pos:(hm||P.clone().addScaledVector(R.tu,1.2));
@@ -626,7 +647,7 @@ function pose(dt){
   const q=new THREE.Quaternion().setFromRotationMatrix(basis(R.r,R.tu,fw)).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(pit,-yaw,0,'YXZ')));
   dt?head.quaternion.slerp(q,1-Math.exp(-6*dt)):head.quaternion.copy(q)}
  torso.scale.y*=1+.012*Math.sin(performance.now()/650);
- bag.position.copy(P).addScaledVector(fw,.12*B.th).addScaledVector(R.tu,.02);bag.quaternion.copy(torso.quaternion);bag.scale.setScalar(B.k);
+ bag.position.copy(Pv).addScaledVector(fw,.12*B.th).addScaledVector(R.tu,.02);bag.quaternion.copy(torso.quaternion);bag.scale.setScalar(B.k);
  tail.visible=head.visible&&CH.g==='f';tail.position.copy(head.position).addScaledVector(F.n,.12*B.k).addScaledVector(R.tu,-.06*B.k);tail.quaternion.setFromUnitVectors(Y,R.tu.clone().multiplyScalar(-1).addScaledVector(F.n,.6).normalize());tail.scale.setScalar(B.k);
  const s=L[sel];reachS.visible=marker.visible=state==='play'||state==='charge';reachS.position.copy(s.root);reachS.scale.setScalar(s.max);
  marker.position.copy(ends[sel].position);marker.quaternion.copy(cam.quaternion)}
@@ -662,8 +683,9 @@ function setHover(h,e){
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 const PT=new Map();let pinch=0;const pd=()=>{const[a,b]=[...PT.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
 cv.addEventListener('pointerdown',e=>{if(e.isPrimary){PT.clear();pinch=0}PT.set(e.pointerId,{x:e.clientX,y:e.clientY});cv.setPointerCapture(e.pointerId);if(PT.size===2){down=null;pinch=pd();return}if(PT.size>2)return;down={x:e.clientX,y:e.clientY,drag:false,b:e.button};
+ if(e.button===0&&state==='play'){let bi=-1,bd=TOUCH?42:26;const v=V();L.forEach((l,i)=>{v.copy(ends[i].position).project(cam);if(v.z>1)return;const d=Math.hypot((v.x+1)/2*innerWidth-e.clientX,(1-v.y)/2*innerHeight-e.clientY);if(d<bd){bd=d;bi=i}});if(bi>=0&&!L[bi].mv)down.limb=bi}
  if(state==='set'&&e.button===0&&stSel!=null){const hit=setterPick(e),h=hit&&hit.object.userData.h;if(h&&h.di===stSel)down.mv=h}});
-const ptEnd=e=>{PT.delete(e.pointerId);if(PT.size<2)pinch=0};cv.addEventListener('pointercancel',e=>{ptEnd(e);down=null});cv.addEventListener('lostpointercapture',ptEnd);
+const ptEnd=e=>{PT.delete(e.pointerId);if(PT.size<2)pinch=0};cv.addEventListener('pointercancel',e=>{ptEnd(e);down=null;dragLine.visible=false});cv.addEventListener('lostpointercapture',ptEnd);
 addEventListener('dblclick',e=>e.preventDefault(),{passive:false});addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 cv.addEventListener('pointermove',e=>{
  if(PT.has(e.pointerId))PT.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -671,10 +693,12 @@ cv.addEventListener('pointermove',e=>{
  if(down&&down.mv){if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>(e.pointerType==='mouse'?5:14))down.drag=true;if(!down.drag)return;mp.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);ray.setFromCamera(mp,cam);
   const hit=ray.intersectObjects(wallMeshes)[0];if(hit){const pn=hit.object.userData.pn,H=down.mv;down.to={p:pn.id,s:THREE.MathUtils.clamp(hit.point.x,pn.x0+.1,pn.x0+4.4),t:THREE.MathUtils.clamp(hit.point.dot(pn.u),.25,pn.h-.15)};
    H.mesh.position.copy(wallPt(pn,down.to.s,down.to.t));if(H.ring)H.ring.position.copy(H.mesh.position).addScaledVector(pn.n,.005)}return}
+ if(down&&down.limb!=null){if(!down.drag&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>(e.pointerType==='mouse'?6:16)){down.drag=true;sel=down.limb;dragLine.visible=true}
+  if(down.drag){const h=pick(e);setHover(h,e);const a=dragLine.geometry.attributes.position,en=ends[down.limb].position,tp=h?h.pos:en;a.setXYZ(0,en.x,en.y,en.z);a.setXYZ(1,tp.x,tp.y,tp.z+.02);a.needsUpdate=true}return}
  if(down){const dx=e.clientX-down.x,dy=e.clientY-down.y;if(!down.drag&&Math.hypot(dx,dy)>(e.pointerType==='mouse'?5:14))down.drag=true;
   if(down.drag){camS.th=THREE.MathUtils.clamp(camS.th-dx*.006,-1.45,1.45);camS.ph=THREE.MathUtils.clamp(camS.ph+dy*.005,-.35,1.35);down.x=e.clientX;down.y=e.clientY}return}
  if(state==='set')return setterHover(e);setHover(pick(e),e)});
-cv.addEventListener('pointerup',e=>{ptEnd(e);if(down&&down.mv&&down.drag){if(down.to){Object.assign(draft.holds[stSel],down.to);commit()}else commit(false);down=null;return}if(down&&!down.drag&&state!=='char'){if(state==='set'){if(down.b===0)setterClick(e)}else if(state==='charge'){if(down.b!==0)cancelDyn();else{const h=pick(e);h===dyn.h?cancelDyn():h?setCoord(h):launch()}}else if(down.b===0){const h=pick(e);if(h&&e.pointerType!=='mouse'){setHover(h,e);clearTimeout(setHover.t);setHover.t=setTimeout(()=>$('hover').style.display='none',1800)}if(h)clickHold(h,e.shiftKey)}}down=null});
+cv.addEventListener('pointerup',e=>{ptEnd(e);if(down&&down.limb!=null&&down.drag){dragLine.visible=false;const h=pick(e);setHover(null);if(h&&state==='play'){sel=down.limb;clickHold(h,e.shiftKey,true)}down=null;return}dragLine.visible=false;if(down&&down.mv&&down.drag){if(down.to){Object.assign(draft.holds[stSel],down.to);commit()}else commit(false);down=null;return}if(down&&!down.drag&&state!=='char'){if(state==='set'){if(down.b===0)setterClick(e)}else if(state==='charge'){if(down.b!==0)cancelDyn();else{const h=pick(e);h===dyn.h?cancelDyn():h?setCoord(h):launch()}}else if(down.b===0){const h=pick(e);if(h&&e.pointerType!=='mouse'){setHover(h,e);clearTimeout(setHover.t);setHover.t=setTimeout(()=>$('hover').style.display='none',1800)}if(h)clickHold(h,e.shiftKey)}}down=null});
 function cancelDyn(){if(state==='charge'){if(dyn.h2)dyn.h2.mesh.material.emissive.setHex(0);state='play';dyn=null;$('dyn').style.display='none';toast('취소')}}
 cv.addEventListener('wheel',e=>{e.preventDefault();camS.dist=THREE.MathUtils.clamp(camS.dist*(1+e.deltaY*.001),1.4,11)},{passive:false});
 addEventListener('keydown',e=>{const k=e.key.toLowerCase(),i=L.findIndex(l=>l.k===k);
@@ -714,8 +738,9 @@ function ui(){
  $('tm').textContent=(state==='play'?tNow:tNow).toFixed(1);$('mv').textContent=moves;
  const at=L.filter(l=>l.hold);$('wall').textContent=at.length?`${at[0].hold.pan.nm} · 접촉 ${at.length}점`:'공중'}
 
-function fxUI(){$('sndB').classList.toggle('on',!!FX.snd);$('sndB').textContent=FX.snd?'🔊 소리 켬':'🔇 소리 끔';$('vibB').classList.toggle('on',!!FX.vib);$('vibB').textContent=FX.vib?'📳 진동 켬':'📴 진동 끔'}
+function fxUI(){$('sndB').classList.toggle('on',!!FX.snd);$('sndB').textContent=FX.snd?'🔊 소리 켬':'🔇 소리 끔';$('autoB').classList.toggle('on',!!FX.auto);$('autoB').textContent=FX.auto?'🎯 자동 선택 켬 · 홀드만 탭':'🎯 자동 선택 끔';$('vibB').classList.toggle('on',!!FX.vib);$('vibB').textContent=FX.vib?'📳 진동 켬':'📴 진동 끔'}
 $('sndB').onclick=()=>{FX.snd=FX.snd?0:1;LS.set('crux.fx.v1',FX);audioInit();fxUI();if(FX.snd)setTimeout(()=>SFX.grab('jug'),60)};
+$('autoB').onclick=()=>{FX.auto=FX.auto?0:1;LS.set('crux.fx.v1',FX);fxUI();toast(FX.auto?'자동 선택: 홀드를 탭하면 가장 알맞은 손·발이 움직입니다 (튜토리얼 중에는 꺼짐)':'수동 선택: 손발을 직접 고릅니다')};
 $('vibB').onclick=()=>{FX.vib=FX.vib?0:1;LS.set('crux.fx.v1',FX);fxUI();if(FX.vib){if(!navigator.vibrate)toast('이 기기는 진동을 지원하지 않아 화면 흔들림만 적용됩니다');vib(30);shake(.05)}};fxUI();
 
 // ---------- route setter ----------
