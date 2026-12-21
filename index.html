@@ -49,19 +49,19 @@ button.on{border-color:var(--acc);background:#3a3420}
 #stat span{color:var(--acc)}
 #hint{left:50%;bottom:10px;transform:translateX(-50%);font-size:12px;color:var(--dim);text-align:center;width:max-content;max-width:calc(100vw - 20px)}
 #hint b{color:var(--ink)}
-#toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#111;border:1px solid var(--acc);color:var(--ink);padding:6px 14px;border-radius:20px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
+#toast{z-index:11;position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#111;border:1px solid var(--acc);color:var(--ink);padding:6px 14px;border-radius:20px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
 #hover{position:absolute;pointer-events:none;font-size:12px;background:rgba(0,0,0,.75);padding:3px 8px;border-radius:6px;display:none;white-space:nowrap}
 #ov{position:absolute;inset:0;display:none;place-items:center;background:rgba(10,11,14,.55)}
 #ov .card{position:static;text-align:center;padding:22px 28px}
 #ov h2{font:800 40px/1 Archivo,"Noto Sans KR",sans-serif;margin:0 0 8px}
 #ov p{margin:0 0 14px;color:var(--dim)}
-#cc{position:absolute;right:10px;top:10px;bottom:10px;width:min(340px,calc(100vw - 20px));display:none;flex-direction:column;z-index:5}
+#cc{position:absolute;right:10px;top:10px;bottom:10px;width:min(340px,calc(100vw - 20px));display:none;flex-direction:column;z-index:10}
 #cc .card{position:static;overflow:auto;display:grid;gap:6px;max-height:100%}#cc h2{font:800 24px/1.05 Archivo,"Noto Sans KR",sans-serif;margin:0}
 #cc .row{display:flex;gap:5px;flex-wrap:wrap}#cc .row button{flex:1}#cc .sh{font-size:11px;color:var(--dim)}#cc .sw{flex:0 0 36px!important;height:34px;padding:0}#cc .sw.on{outline:3px solid var(--acc);outline-offset:1px}
 #cc input:not([type=range]){font:16px inherit;color:var(--ink);background:#1d2026;border:1px solid #3a3f48;border-radius:8px;padding:7px 9px}
 .sl{display:grid;grid-template-columns:1fr auto;font-size:13px;gap:2px}.sl b{color:var(--acc)}.sl input{grid-column:1/-1;accent-color:#ffd23f;height:28px}
 .stats{display:grid;gap:2px;font-size:12px;background:#1d2026;border-radius:8px;padding:8px}.stats div{display:flex;justify-content:space-between}.stats b{color:var(--acc)}
-#camp{position:absolute;right:10px;top:10px;bottom:10px;width:min(370px,calc(100vw - 20px));display:none;flex-direction:column;z-index:6}
+#camp{position:absolute;right:10px;top:10px;bottom:10px;width:min(370px,calc(100vw - 20px));display:none;flex-direction:column;z-index:10}
 #camp .card{position:static;overflow:auto;display:grid;gap:8px;max-height:100%;align-content:start}#camp h2{font:800 21px/1.1 Archivo,"Noto Sans KR",sans-serif;margin:0}
 #camp .row{display:flex;gap:5px;flex-wrap:wrap}#camp .row button{flex:1}#camp .sub{font-size:11px}
 .stg{display:grid;gap:5px}.stg h3{margin:4px 0 0;font-size:13px}.pg{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.pg button{padding:4px 2px;font-size:13px;line-height:1.25;min-height:46px;font-weight:700}.pg button small{display:block;color:var(--acc);letter-spacing:1px;font-size:11px}.pg button:disabled{opacity:.35}
@@ -70,21 +70,31 @@ button.on{border-color:var(--acc);background:#3a3420}
 #load{position:absolute;inset:0;display:grid;place-items:center;font:800 22px Archivo,sans-serif;color:var(--acc)}
 .mOnly,#mbar,.tOnly{display:none}
 .kk{font-style:normal;color:var(--dim);margin-right:3px}
-/* ===== phone / touch layout ===== */
-body.touch #hint,body.touch .kk,body.touch .limb .k,body.touch .limb .s,body.touch #wall{display:none}
-body.touch #mbar{position:fixed;left:6px;top:6px;display:flex;gap:6px;align-items:center;z-index:3}
-body.touch #mbar button{min-height:42px;min-width:46px;padding:4px 10px;font-size:17px;background:rgba(18,20,24,.88)}
-body.touch #mRoute{font-size:12px;background:rgba(18,20,24,.78);padding:5px 9px;border-radius:8px;max-width:34vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body.touch .tOnly{display:block;width:100%}
-body.touch #left{position:fixed;left:0;top:0;bottom:0;width:min(340px,86vw);max-height:none;padding:10px;background:rgba(14,16,20,.97);transform:translateX(-105%);transition:transform .2s;z-index:7;border-right:1px solid #333a44}
-body.touch.drawer #left{transform:none}
-body.touch #stat{top:6px;right:6px;font-size:11px;padding:4px 8px;line-height:1.35}
-body.touch #limbs{position:fixed;left:8px;bottom:calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,70px);gap:6px;z-index:3;padding:0;background:none;border:0;backdrop-filter:none;width:auto}
-body.touch .limb{height:56px;padding:4px 6px;font-size:14px;text-align:center;background:rgba(30,33,39,.9);border-width:2px}
-body.touch .limb.att{border-color:#3c8a5e}body.touch .limb.on{border-color:var(--acc);background:#4a3f18}
-body.touch .tech{position:fixed;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap-reverse;justify-content:flex-end;gap:5px;width:min(254px,calc(100vw - 172px));z-index:3}
-body.touch .tech button{width:58px;min-height:46px;font-size:12px;background:rgba(30,33,39,.9);padding:2px}
-body.touch .tech button:disabled{display:none}
+/* ===== game-window layout (all devices) ===== */
+#hint,.kk,.limb .k,.limb .s,#wall,#lb2,#lb3{display:none}
+#mbar{position:fixed;left:8px;top:8px;display:flex;gap:6px;align-items:center;z-index:3}
+#mbar button{min-height:42px;min-width:46px;padding:4px 10px;font-size:17px;background:rgba(18,20,24,.82)}
+#mRoute{font-size:12px;background:rgba(18,20,24,.6);padding:5px 10px;border-radius:8px;max-width:40vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tOnly{display:block;width:100%}
+#left{position:fixed;left:0;top:0;bottom:0;width:min(340px,86vw);max-height:none;padding:10px;background:rgba(14,16,20,.97);transform:translateX(-105%);transition:transform .2s;z-index:7;border-right:1px solid #333a44}
+body.drawer #left{transform:none}
+#stat{top:8px;right:8px;font-size:12px;padding:6px 10px;line-height:1.35;background:rgba(14,16,20,.55);border-color:transparent}
+#limbs{position:fixed;left:8px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;gap:6px;z-index:3;padding:0;background:none;border:0;backdrop-filter:none;width:auto}
+.limb{width:84px;height:46px;padding:4px 6px;font-size:13px;text-align:center;background:rgba(18,20,24,.78);border-width:2px;min-height:0}
+.limb.att{border-color:#3c8a5e}.limb.on{border-color:var(--acc);background:#4a3f18}
+.tech{position:fixed;right:8px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;max-width:calc(100vw - 210px);z-index:3}
+.tech>button{min-height:46px;font-size:13px;padding:2px 12px;background:rgba(18,20,24,.82)}
+.tech>button.on{border-color:var(--acc);background:#3a3420}
+#tray{display:none;gap:5px;flex-wrap:wrap;justify-content:flex-end;width:100%}body.techopen #tray{display:flex}
+#tray button{width:58px;min-height:42px;font-size:12px;padding:2px;background:rgba(18,20,24,.9)}#tray button.on{border-color:var(--acc);background:#3a3420}
+#help{font-size:12px;line-height:1.6}#help b{color:var(--ink)}
+#title{position:fixed;inset:0;display:none;place-items:center;z-index:9;background:radial-gradient(ellipse at center,rgba(10,11,14,.4),rgba(10,11,14,.82))}
+#title .tbox{display:grid;gap:10px;width:min(320px,86vw);text-align:center}
+#title .t1{font:800 64px/1 Archivo,sans-serif;letter-spacing:.06em}
+#title .t2{font:800 14px Archivo,sans-serif;letter-spacing:.32em;color:var(--acc);margin:-4px 0 8px}
+#title button{min-height:50px;font-size:17px;font-weight:700}
+#title .trow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#title .trow button{font-size:13px;min-height:44px;padding:4px}
+#title .tw{color:var(--dim);font-size:12px;margin-top:4px}
 body.touch #dyn{top:54px!important;bottom:auto!important;width:min(340px,70vw)!important;padding:6px 10px}
 body.touch #tut{top:54px;font-size:13px;padding:8px 10px;width:min(440px,60vw)}
 body.touch #toast{top:auto;bottom:46%;white-space:normal;max-width:70vw;text-align:center}
@@ -98,14 +108,16 @@ body.touch #cc .card{border-radius:0;padding:10px 12px}body.touch #cc .card>.row
 <div id="load">CRUX 로딩 중…</div>
 <div id="mbar"><button id="menuB2" aria-label="메뉴">☰</button><span id="mRoute"></span><button id="fsB" aria-label="전체화면">⛶</button></div>
 <div id="left"><button id="drawX" class="tOnly">✕ 메뉴 닫기</button>
-<div id="top" class="card"><h1>CRUX <b>:</b> BEYOND THE HOLD <button id="menuB" class="mOnly" aria-label="메뉴">☰ 메뉴</button></h1><div class="sub">V1.7 · <span id="who"></span></div><div id="routes"></div><div id="topBtns"><button id="ccB">☺ 캐릭터</button><button id="rkB">🏆 내 기록</button><button id="setB">✎ 세터</button><button id="tutB">📘 튜토리얼</button><button id="sndB">🔊 소리 켬</button><button id="vibB">📳 진동 켬</button><button id="autoB" style="grid-column:1/-1">🎯 자동 선택 끔</button><button id="campB" class="on" style="grid-column:1/-1">🏔 캠페인 · 오늘의 문제 · 업적</button></div></div>
+<div id="top" class="card"><h1>CRUX <b>:</b> BEYOND THE HOLD <button id="menuB" class="mOnly" aria-label="메뉴">☰ 메뉴</button></h1><div class="sub">V1.8 · <span id="who"></span></div><div id="routes"></div><div id="topBtns"><button id="ccB">☺ 캐릭터</button><button id="rkB">🏆 내 기록</button><button id="setB">✎ 세터</button><button id="tutB">📘 튜토리얼</button><button id="sndB">🔊 소리 켬</button><button id="vibB">📳 진동 켬</button><button id="autoB" style="grid-column:1/-1">🎯 자동 선택 끔</button><button id="campB" class="on" style="grid-column:1/-1">🏔 캠페인 · 오늘의 문제 · 업적</button><button id="homeB" style="grid-column:1/-1">🏠 타이틀 화면</button></div></div>
 <div id="rank" class="card"><div style="font-weight:700">🏆 내 기록 TOP 5 · <span id="rkT"></span></div><ol id="rkL"></ol><div class="sub" id="rkS"></div></div>
 <div id="setter" class="card"></div>
+<div id="help" class="card sub"><b>조작법</b><br>• 손·발 <b>끝을 끌어</b> 홀드에 놓기 (또는 홀드 탭 = 자동 선택)<br>• 먼 홀드는 다이노: 게이지가 초록일 때 빈 곳 탭/Space<br>• 오른쪽 아래 버튼: 🦶발 기술 · 플래그 · 다이노 · 놓기<br>• 카메라: 빈 곳 드래그 · 휠/핀치 줌<br>• 키보드: Q W A S 손발 · Z X C V B N 기술 · F 플래그 · Space 놓기 · R 재시작<br>• 목표: 양손을 TOP(흰 링)에 매칭</div>
 <div id="limbs" class="card"></div>
 </div>
 <div id="stat" class="card">시간 <span id="tm">0.0</span>s · 무브 <span id="mv">0</span> · 최고 <span id="best">—</span><br>안정성 <span id="stb">100</span>%<div class="bar"><i id="stbar"></i></div><span id="wall" style="color:var(--dim)"></span></div>
 <div id="hint" class="card"><b>Q W A S</b> 손발 선택 · <b>Z X C V B N</b> 발 기술 · <b>F</b> 플래깅 · <b>먼 홀드 클릭</b> 다이노 · <b>클릭</b> 홀드로 이동 · <b>손발 끝 드래그</b> 홀드에 놓기 · <b>Space</b> 놓기 · <b>드래그</b> 카메라 회전 · <b>휠</b> 줌 · <b>R</b> 재시작 · <b>✎</b> 루트 세터<br>목표: 양손을 TOP 홀드(흰 테두리)에 매칭</div>
 <div id="dyn" class="card" style="display:none;left:50%;bottom:78px;transform:translateX(-50%);width:min(340px,calc(100vw - 20px))"><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><div id="dynT" style="font-size:12px;flex:1"></div><button id="dynX" style="min-height:32px;padding:3px 10px">취소</button></div><div style="position:relative;height:16px;background:#3a3f48;border-radius:8px;overflow:hidden"><div id="dynZ" style="position:absolute;top:0;bottom:0;background:var(--ok);opacity:.8"></div><div id="dynN" style="position:absolute;top:-2px;bottom:-2px;width:4px;margin-left:-2px;background:#fff"></div></div></div>
+<div id="title"><div class="tbox"><div class="t1">CRUX</div><div class="t2">BEYOND THE HOLD</div><button id="tPlay" class="on">▶ 플레이</button><button id="tCamp">🏔 캠페인 <small id="tStar"></small></button><button id="tDaily">📅 오늘의 문제</button><div class="trow"><button id="tChar">☺ 캐릭터</button><button id="tSet">✎ 세터</button><button id="tTut">📘 튜토리얼</button></div><div class="tw" id="tWho"></div></div></div>
 <div id="cc"></div>
 <div id="camp"></div>
 <div id="tut" class="card"><div class="tn" id="tutN"></div><div id="tutT"></div><div class="row"><button id="tutS">건너뛰기</button><button id="tutX">튜토리얼 끝내기</button></div></div>
@@ -433,7 +445,7 @@ function ik(root,tgt,a,b,pole,mid,end){
  mid.copy(root).addScaledVector(dir,a*ca).addScaledVector(pp,a*sa);end.copy(root).addScaledVector(dir,d)}
 
 // ---------- feel: sound / vibration / chalk / camera shake ----------
-const FX=Object.assign({snd:1,vib:1,auto:0},LS.get('crux.fx.v1')||{});
+const FX=Object.assign({snd:1,vib:1,auto:1},LS.get('crux.fx.v1')||{});if(FX.v!==2){FX.auto=1;FX.v=2}
 const REDUCE=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let AC=null,MG=null,NB=null,shk=0;
 function audioInit(){
@@ -477,7 +489,7 @@ function chalkTick(dt){let any=false;for(let i=0;i<CHN;i++){if(chL[i]<=0){if(chA
  if(any){chG.attributes.position.needsUpdate=chG.attributes.a.needsUpdate=chG.attributes.sz.needsUpdate=true}
  chMat.uniforms.sc.value=ren.domElement.height*1.07}
 function onGrab(i,h,strong){const l=L[i];if(l.hand){SFX.grab(h.type);chalk(contactPt(i,h),strong?18:8,strong?1.6:.7,h.pan.n);vib(strong?30:10)}else SFX.foot()}
-let camp=null,dynoStreak=0;
+let camp=null,dynoStreak=0,lastFoot=2;
 const CP=LS.get('crux.camp.v1')||{},DL=Object.assign({last:'',streak:0,done:{}},LS.get('crux.daily.v1')||{}),ACH=Object.assign({u:{},eq:'',n:{sends:0}},LS.get('crux.ach.v1')||{});
 const ACH_LIST=[['first_send','루키','첫 완등'],['sends10','단골 클라이머','완등 10회'],['flawless','무결점','추락 없이 완등 (캠페인·오늘의 문제)'],['dyno_first','다이노 입문','다이노 첫 성공'],['dyno3','도약의 달인','다이노 3연속 성공'],['kbar','니바 마스터','니바 첫 성공'],['heel','힐훅 장인','힐훅으로 홀드 잡기'],['thook','토훅 장인','토훅으로 홀드 잡기'],['drop','드롭니 장인','드롭니로 홀드 잡기'],['bike','바이시클 장인','바이시클로 홀드 잡기'],['flag','플래그 댄서','플래깅 사용'],['stars30','별 수집가','캠페인 별 30개'],['stars60','캠페인 정복자','캠페인 별 60개'],['daily3','꾸준한 클라이머','오늘의 문제 3일 연속']];
 function unlock(id){if(ACH.u[id])return;ACH.u[id]=Date.now();ACH.n=ACH.n||{sends:0};if(!ACH.eq)ACH.eq=id;LS.set('crux.ach.v1',ACH);const a=ACH_LIST.find(x=>x[0]===id);
@@ -523,7 +535,7 @@ function reset(ri=route){
 function toast(s){const t=$('toast');t.textContent=s;t.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.opacity=0,1800)}
 function fall(why){if(['fall','fallen','sent'].includes(state))return;if(isCamp())camp.falls++;$('dyn').style.display='none';dyn=null;state='fall';fallV=0;L.forEach(l=>{l.hold=null;l.mv=null;l.flag=false;l.knee=null});fall.why=why;SFX.fall();vib(35)}
 function startMove(h){
- if(state!=='play')return;const l=L[sel],md=l.hand?'toe':tech;
+ if(state!=='play')return;const l=L[sel],md=l.hand?'toe':tech;if(!l.hand)lastFoot=sel;
  if(l.mv)return toast(l.nm+' 이동 중');
  if(l.hold===h&&l.mode===md)return toast('이미 이 홀드에 있습니다');
  if(md==='kbar'){const r=canKnee(sel,h);if(!r.ok)return toast(l.nm+': '+r.why);l.knee=h;moves++;unlock('kbar');return toast(l.nm+' 니바! 무릎이 걸려 손을 쉴 수 있습니다')}
@@ -541,6 +553,7 @@ function clickHold(h,force,manual){
   const i=autoPick(h);if(i>=0){sel=i;return startMove(h)}
   const hs=[0,1].filter(i=>!L[i].mv&&planDyn(i,h).ok).sort((a,b)=>L[a].end.distanceTo(h.pos)-L[b].end.distanceTo(h.pos));
   if(hs.length){sel=hs[0];return startDyn(h)}}
+ if(dynMode&&FX.auto&&!L[sel].hand&&!tut.on)sel=[0,1].sort((a,b)=>L[a].end.distanceTo(h.pos)-L[b].end.distanceTo(h.pos))[0];
  const l=L[sel];
  if(l.hand&&(dynMode||force))return startDyn(h);
  if(l.hand&&state==='play'&&!l.mv){const r=canReach(sel,h,'toe');if(!r.ok&&r.why==='닿지 않는 거리입니다'&&planDyn(sel,h).ok)return startDyn(h)}
@@ -573,6 +586,7 @@ function catchFix(li){
   if(o===undefined)break;L[o].hold=null;cut.push(L[o].nm)}
  return cut}
 function toggleFlag(){
+ if(FX.auto&&L[sel].hand)sel=lastFoot;
  const l=L[sel];if(state!=='play')return;if(l.hand)return toast('플래깅은 발로만 할 수 있습니다');
  if(l.flag){l.flag=false;l.mode='toe';return toast(l.nm+' 플래깅 해제')}
  if(!L.some(o=>o.hand&&o.hold))return toast('손이 잡혀 있어야 플래깅할 수 있습니다');
@@ -700,6 +714,11 @@ function setHover(h,e){
  if(hov&&hov!==h)hov.mesh.material.emissive.setHex(0);
  hov=h;const tip=$('hover');
  if(!h||state!=='play'){tip.style.display='none';return}
+ if(FX.auto&&!tut.on&&!dynMode&&!(down&&down.drag&&down.limb!=null)&&(tech!=='kbar'||L[sel].hand)){
+  const i=autoPick(h),tip2=$('hover');let ok=i>=0,txt;
+  if(ok)txt=`${L[i].nm} 이동 가능`;else{const hs=[0,1].filter(j=>!L[j].mv&&planDyn(j,h).ok);ok=hs.length>0;txt=ok?'다이노 가능 · 탭하면 게이지':'닿지 않습니다'}
+  hovOk=ok;h.mesh.material.emissive.setHex(ok?(i>=0?0x1d7a45:0x1d4f9a):0x7a1d1d);tip2.style.display='block';if(e){tip2.style.left=Math.min(e.clientX+14,innerWidth-270)+'px';tip2.style.top=e.clientY+10+'px'}
+  tip2.textContent=`${CNM[h.col]} ${TYPES[h.type].nm}${h.role==='top'?' · TOP':''} · ${txt}`;return}
  if(dynMode&&L[sel].hand){const p=planDyn(sel,h);hovOk=!!p.ok;h.mesh.material.emissive.setHex(hovOk?0x1d4f9a:0x7a1d1d);
   tip.style.display='block';if(e){tip.style.left=Math.min(e.clientX+14,innerWidth-270)+'px';tip.style.top=e.clientY+10+'px'}
   tip.textContent=`${CNM[h.col]} ${TYPES[h.type].nm} · ${L[sel].nm} ${p.ok?p.nm+' · 필요 힘 '+Math.round(p.ps*100)+'% · 잡기 여유 ±'+Math.round(p.tol*100):'✕ '+p.why}`;return}
@@ -748,10 +767,10 @@ $('ovB').onclick=()=>reset();
 function renderRoutes(){const list=[[0,ROUTES[0]],[1,ROUTES[1]]];LIB.forEach((c,ci)=>{const tp=c.holds.find(d=>d.role==='top');list.push([2,{nm:'★ '+c.name+(c.env==='rock'?' ⛰':''),col:tp?tp.col:'yellow'},ci])});list.push([3,ROUTES[3]],[4,ROUTES[4]],[5,ROUTES[5]],[6,ROUTES[6]]);
  $('routes').innerHTML=list.map(([i,r,ci])=>`${i===3?'<div class="sub" style="margin-top:3px">⛰ 자연 암벽</div>':i===0?'<div class="sub">🏢 실내 짐</div>':''}<button data-r="${i}" data-c="${ci??''}" class="${i===route&&(i!==2||custom===LIB[ci])?'on':''}"><span class="dot" style="background:#${COL[r.col].toString(16).padStart(6,'0')}"></span>${r.nm}</button>`).join('');
  $('routes').querySelectorAll('button').forEach(b=>b.onclick=()=>{drawer(false);if(b.dataset.c!==''){custom=LIB[+b.dataset.c];layout=''}reset(+b.dataset.r)});if(typeof renderRank==='function')renderRank()}
-$('limbs').innerHTML=L.map((l,i)=>`<button class="limb" id="lb${i}"><span class="k">${l.k.toUpperCase()}</span>${l.nm}<span class="s" id="ls${i}"></span>${l.hand?`<div class="bar"><i id="lbar${i}"></i></div>`:''}</button>`).join('')+`<div class="tech">${[['toe','Z'],['heel','X'],['thook','C'],['drop','V'],['bike','B'],['kbar','N']].map(([t,k])=>`<button data-t="${t}"><i class="kk">${k}</i>${TECH[t]}</button>`).join('')}<button id="flagB"><i class="kk">F</i>플래그</button><button id="dynB" title="손 다이노/데드포인트"><i class="kk">G</i>다이노</button><button id="relB"><i class="kk">␣</i>놓기</button></div>`;
-if(TOUCH)document.body.append($('limbs'));
+$('limbs').innerHTML=L.map((l,i)=>`<button class="limb" id="lb${i}"><span class="k">${l.k.toUpperCase()}</span>${l.nm}<span class="s" id="ls${i}"></span>${l.hand?`<div class="bar"><i id="lbar${i}"></i></div>`:''}</button>`).join('')+`<div class="tech"><div id="tray">${[['toe','Z'],['heel','X'],['thook','C'],['drop','V'],['bike','B'],['kbar','N']].map(([t,k])=>`<button data-t="${t}"><i class="kk">${k}</i>${TECH[t]}</button>`).join('')}</div><button id="techB">🦶 토 ▴</button><button id="flagB"><i class="kk">F</i>플래그</button><button id="dynB" title="손 다이노/데드포인트"><i class="kk">G</i>다이노</button><button id="relB"><i class="kk">␣</i>놓기</button></div>`;
+document.body.append($('limbs'));
 L.forEach((l,i)=>$('lb'+i).onclick=()=>{sel=i;setHover(hov)});
-document.querySelectorAll('.tech [data-t]').forEach(b=>b.onclick=()=>{tech=b.dataset.t;setHover(hov);ui()});$('flagB').onclick=toggleFlag;$('dynB').onclick=()=>{dynMode=!dynMode;setHover(hov);ui()};$('relB').onclick=release;$('menuB').onclick=()=>$('top').classList.toggle('open');
+document.querySelectorAll('.tech [data-t]').forEach(b=>b.onclick=()=>{tech=b.dataset.t;document.body.classList.remove('techopen');setHover(hov);ui()});$('techB').onclick=()=>{document.body.classList.toggle('techopen');ui()};$('flagB').onclick=toggleFlag;$('dynB').onclick=()=>{dynMode=!dynMode;setHover(hov);ui()};$('relB').onclick=release;$('menuB').onclick=()=>$('top').classList.toggle('open');
 const drawer=on=>document.body.classList.toggle('drawer',on);$('menuB2').onclick=()=>drawer(!document.body.classList.contains('drawer'));$('drawX').onclick=()=>drawer(false);
 $('fsB').onclick=()=>{const d=document;if(d.fullscreenElement){d.exitFullscreen&&d.exitFullscreen();return}
  const el=d.documentElement;if(!el.requestFullscreen)return toast('이 브라우저에서는 전체화면을 쓸 수 없습니다');
@@ -761,7 +780,7 @@ function ui(){
  L.forEach((l,i)=>{$('lb'+i).classList.toggle('on',i===sel);$('lb'+i).classList.toggle('att',!!(l.hold||l.flag));
   $('ls'+i).textContent=l.mv?'이동 중…':l.flag?'플래깅':l.hold?`${TYPES[l.hold.type].nm}${l.hand?l.load?` · 하중 ${Math.round(l.load*100)}%`:'':' · '+TECH[l.mode]+(l.knee?' + 니바':'')}`:'공중';
   if(l.hand){const b=$('lbar'+i);b.style.width=l.st+'%';b.style.background=l.st<30?'var(--bad)':l.st<60?'var(--acc)':'var(--ok)'}});
- const hand=L[sel].hand;document.querySelectorAll('.tech button').forEach(b=>{if(b.id==='relB')return;if(b.id==='dynB'){b.disabled=!hand;b.classList.toggle('on',dynMode&&hand);return}b.disabled=hand;b.classList.toggle('on',!hand&&(b.dataset.t===tech||(b.id==='flagB'&&L[sel].flag)))});
+ $('techB').textContent='🦶 '+TECH[tech]+(document.body.classList.contains('techopen')?' ▾':' ▴');document.querySelectorAll('.tech button').forEach(b=>{if(b.id==='relB'||b.id==='techB')return;if(b.id==='dynB'){b.classList.toggle('on',dynMode);return}b.classList.toggle('on',b.dataset.t===tech||(b.id==='flagB'&&L[sel].flag))});
  $('stb').textContent=Math.round(stab*100);$('stbar').style.width=stab*100+'%';$('stbar').style.background=stab<.4?'var(--bad)':stab<.7?'var(--acc)':'var(--ok)';
  {const b=(REC[RK()]||[])[0];$('best').textContent=b?(+b.t).toFixed(1)+'s':'—'}
  $('tm').textContent=(state==='play'?tNow:tNow).toFixed(1);$('mv').textContent=moves;
@@ -776,7 +795,7 @@ $('vibB').onclick=()=>{FX.vib=FX.vib?0:1;LS.set('crux.fx.v1',FX);fxUI();if(FX.vi
 const ROLE={'':'없음',lh:'왼손 시작',rh:'오른손 시작',h2:'양손 시작',lf:'왼발 시작',rf:'오른발 시작',top:'TOP'};
 let setTy='jug',setCol='green';
 const bodyMeshes=[...segs.flat(),...joints.flat(),...ends,torso,pelvis,neck,head,bag,tail,reachS,marker];
-function setterUI(on){$('setter').style.display=on?'grid':'none';$('limbs').style.display=on?'none':'grid';$('setB').classList.toggle('on',on);bodyMeshes.forEach(m=>m.visible=!on);if(!on)$('hover').style.display='none'}
+function setterUI(on){$('setter').style.display=on?'grid':'none';$('limbs').style.display=on?'none':'flex';$('setB').classList.toggle('on',on);bodyMeshes.forEach(m=>m.visible=!on);if(!on)$('hover').style.display='none'}
 function enterSetter(){if(state==='set')return exitSetter();state='set';dyn=null;$('dyn').style.display='none';$('ov').style.display='none';setterUI(true);
  $('rname').value=draft.name;commit(false);camS.setT.set(route===1?2.2:route?0:-2.2,2.2,.4);camS.dist=5.5;camS.ph=.15;toast('루트 세터: 빈 벽 클릭 = 홀드 배치, 홀드 클릭 = 선택')}
 function exitSetter(){reset(custom&&route===2?2:route===2?0:route)}
@@ -870,7 +889,7 @@ SL.forEach(([k])=>$('s_'+k).oninput=e=>{CH[k]=+e.target.value;ccChange()});
 document.querySelectorAll('#cc [data-p]').forEach(b=>b.onclick=()=>{CH[b.dataset.p]=+b.dataset.v;ccChange()});
 $('ccRst').onclick=()=>{CH={...CDEF};ccChange()};
 function openChar(){if(state==='set')setterUI(false);$('cc').style.display='flex';ccSync();ccChange()}
-$('ccGo').onclick=()=>{drawer(false);$('cc').style.display='none';if(!LS.get('crux.tut.done'))tutStart();else reset(route)};$('ccB').onclick=()=>{drawer(false);openChar()};$('ccGo2').onclick=()=>$('ccGo').onclick();
+$('ccGo').onclick=()=>{drawer(false);$('cc').style.display='none';hideTitle();if(!LS.get('crux.tut.done'))tutStart();else reset(route)};$('ccB').onclick=()=>{drawer(false);openChar()};$('ccGo2').onclick=()=>$('ccGo').onclick();
 
 // ---------- personal records (top 5 per route, this device only) ----------
 function hashStr(x){let h=2166136261;for(let i=0;i<x.length;i++){h^=x.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)}
@@ -895,13 +914,13 @@ const TUTD={name:'튜토리얼',env:'gym',holds:[[-2.45,1.70,'jug','lh'],[-2.0,1
  .map(([s,t,ty,role,tg],i)=>({p:0,s,t,ty,col:'yellow',rot:0,sd:i+11,role,tg}))};
 const TG=k=>holds.find(h=>h.tg===k);
 const TUT=[
- {t:'화면을 드래그해서 카메라를 돌려 보세요. 휠(모바일은 두 손가락)로 확대·축소합니다.',ok:()=>Math.abs(camS.th-tut.th0)>.35||Math.abs(camS.dist-tut.d0)>.6},
- {t:'손발은 하나씩 움직입니다. 오른손(W)을 고른 다음, 금색으로 빛나는 홀드를 클릭하세요.',g:'t1',ok:()=>L[1].hold===TG('t1')},
- {t:'발로 버텨야 팔이 덜 지칩니다. 오른발(S)을 골라 빛나는 발판을 클릭하세요.',g:'t2',ok:()=>L[3].hold===TG('t2')},
- {t:'왼손(Q)으로 위쪽 홀드를 잡으세요. 손 버튼의 초록 막대가 악력입니다. 잡고 있으면 줄고, 놓으면 회복돼요.',g:'t3',ok:()=>L[0].hold===TG('t3')},
- {t:'왼발(A)도 올리세요. 손발이 세로 한 줄로 몰리면 오른쪽 위 안정성이 떨어집니다(반도어).',g:'t4',ok:()=>L[2].hold===TG('t4')},
- {t:'TOP(흰 링)은 너무 멀어요. 손을 고르고 TOP을 클릭하면 힘 게이지가 뜹니다. 바늘이 초록 구간일 때 빈 곳을 클릭하거나 Space! (같은 홀드를 다시 누르면 취소)',g:'top',ok:()=>L[0].hold===TG('top')||L[1].hold===TG('top')},
- {t:'잘했어요! 반대손도 TOP을 클릭해 두 손을 모으면(매칭) 완등입니다. 발이 떨어졌으니 서두르세요.',g:'top',ok:()=>state==='sent'}];
+ {t:'빈 곳을 드래그해서 카메라를 돌려 보세요. 휠(모바일은 두 손가락)로 확대·축소합니다.',ok:()=>Math.abs(camS.th-tut.th0)>.35||Math.abs(camS.dist-tut.d0)>.6},
+ {t:'손발은 하나씩 움직입니다. 화면 오른쪽 손 끝을 눌러 금색으로 빛나는 홀드까지 끌어다 놓으세요.',g:'t1',ok:()=>L[1].hold===TG('t1')},
+ {t:'발로 버텨야 팔이 덜 지칩니다. 오른발 끝을 빛나는 발판까지 끌어다 놓으세요.',g:'t2',ok:()=>L[3].hold===TG('t2')},
+ {t:'왼손을 위쪽 빛나는 홀드로 옮기세요. 왼쪽 아래 초록 막대가 악력입니다. 잡고 있으면 줄고, 놓으면 회복돼요.',g:'t3',ok:()=>L[0].hold===TG('t3')},
+ {t:'왼발도 올리세요. 손발이 세로 한 줄로 몰리면 오른쪽 위 안정성이 떨어집니다(반도어).',g:'t4',ok:()=>L[2].hold===TG('t4')},
+ {t:'TOP(흰 링)은 너무 멀어요. 손 끝을 TOP까지 끌면 힘 게이지가 뜹니다. 바늘이 초록 구간일 때 빈 곳을 탭하거나 Space! (같은 홀드를 다시 누르면 취소)',g:'top',ok:()=>L[0].hold===TG('top')||L[1].hold===TG('top')},
+ {t:'잘했어요! 반대손 끝도 TOP까지 끌어 두 손을 모으면(매칭) 완등입니다. 발이 떨어졌으니 서두르세요.',g:'top',ok:()=>state==='sent'}];
 const tut={on:false,i:0,th0:0,d0:0};
 const tutRing=new THREE.Mesh(new THREE.TorusGeometry(.13,.012,8,32),new THREE.MeshBasicMaterial({color:0xffd23f,transparent:true}));tutRing.visible=false;scene.add(tutRing);
 function tutShow(){const st=TUT[tut.i];$('tut').style.display='block';$('tutN').textContent=`튜토리얼 ${tut.i+1} / ${TUT.length}`;$('tutT').textContent=st.t}
@@ -927,7 +946,7 @@ function dailyProblem(){const k=todayKey(),id='d'+k;if(PROBS[id])return PROBS[id
  return PROBS[id]=genProblem({id,name:`오늘의 문제 ${k.slice(5).replace('-','/')} · V${g}`,g,pan:(sd>>3)%2,rock:sd%3===0,seed:sd%100000+7,daily:1})}
 const starSum=s=>s.reduce((a,b)=>a+b,0),starTotal=()=>Object.values(CP).reduce((a,c)=>a+starSum(c.s),0);
 const isCamp=()=>route===2&&!!camp&&custom===camp.data;
-function campStart(data){custom=data;layout='';camp={id:data.id,data,falls:0};closeCamp();reset(2)}
+function campStart(data){hideTitle();custom=data;layout='';camp={id:data.id,data,falls:0};closeCamp();reset(2)}
 function nextProb(){if(!camp||camp.data.daily)return null;const i=ALLP.findIndex(p=>p.id===camp.id);for(let k=i+1;k<ALLP.length;k++)if(starTotal()>=STG[ALLP[k].i].need)return ALLP[k].id;return null}
 function afterSend(){
  ACH.n=ACH.n||{sends:0};ACH.n.sends++;LS.set('crux.ach.v1',ACH);unlock('first_send');if(ACH.n.sends>=10)unlock('sends10');
@@ -961,12 +980,21 @@ function renderCamp(){const tot=starTotal(),key=todayKey(),stars=n=>'★'.repeat
  const d=$('dailyB');if(d)d.onclick=()=>campStart(dailyProblem())}
 $('campB').onclick=()=>openCamp();
 
+// ---------- title screen ----------
+function hideTitle(){$('title').style.display='none'}
+function openTitle(){drawer(false);closeCamp();$('cc').style.display='none';if(state==='set')exitSetter();reset(route===7?0:route);state='char';
+ $('tWho').textContent=`${CH.name}${achTitle()?' 『'+achTitle()+'』':''} · ★ ${starTotal()}/${ALLP.length*3}`;$('tDaily').textContent='📅 오늘의 문제'+(DL.done[todayKey()]?' ✓':'');$('title').style.display='grid'}
+$('tPlay').onclick=()=>{hideTitle();if(!LS.get('crux.char.v1'))return openChar();if(!LS.get('crux.tut.done'))return tutStart();reset(route===7?0:route)};
+$('tCamp').onclick=()=>openCamp();$('tDaily').onclick=()=>campStart(dailyProblem());$('tChar').onclick=()=>openChar();
+$('tSet').onclick=()=>{hideTitle();enterSetter()};$('tTut').onclick=()=>{hideTitle();tutStart()};$('homeB').onclick=openTitle;
+cv.addEventListener('pointerdown',()=>{if(document.body.classList.contains('drawer'))drawer(false)});
+
 // ---------- loop ----------
 let last=performance.now(),acc=0;
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  update(dt);updCam(dt);chalkTick(dt);tutTick();acc+=dt;if(acc>.2){acc=0;ui();if(hov)setHover(hov)}
  ren.render(scene,cam);requestAnimationFrame(loop)}
-applyChar();buildDefault();reset(0);openChar();requestAnimationFrame(loop);
+applyChar();buildDefault();reset(0);openTitle();requestAnimationFrame(loop);
 }
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
