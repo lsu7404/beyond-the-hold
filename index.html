@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#14161a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -21,6 +21,8 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:#14161a;color:var(--ink);font:14px/1.45 "Noto Sans KR",system-ui,sans-serif}
 canvas{display:block;touch-action:none}
+html,body,button,input,select,textarea,label{touch-action:manipulation}
+body.touch{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}body.touch input,body.touch textarea{-webkit-user-select:text;user-select:text}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .card{position:absolute;background:var(--panel);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:10px 12px;backdrop-filter:blur(6px)}
 h1{font:800 20px/1.05 Archivo,sans-serif;margin:0 0 2px;letter-spacing:.01em}
@@ -91,14 +93,14 @@ body.touch #cc .card{border-radius:0;padding:10px 12px}body.touch #cc .card>.row
 @media(orientation:landscape){body.touch #tut{left:auto;right:8px;transform:none;width:min(330px,42vw);top:76px}}
 @media(orientation:portrait){body.touch #cc{width:100vw;top:36vh}body.touch #tut,body.touch #dyn{width:calc(100vw - 16px)!important;top:56px}}
 @media (display-mode:fullscreen),(display-mode:standalone){#fsB{display:none!important}}
-html,body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{-webkit-user-select:text;user-select:text}
+html,body{overscroll-behavior:none}
 </style>
 </head>
 <body>
 <div id="load">CRUX 로딩 중…</div>
 <div id="mbar"><button id="menuB2" aria-label="메뉴">☰</button><span id="mRoute"></span><button id="fsB" aria-label="전체화면">⛶</button></div>
 <div id="left"><button id="drawX" class="tOnly">✕ 메뉴 닫기</button>
-<div id="top" class="card"><h1>CRUX <b>:</b> BEYOND THE HOLD <button id="menuB" class="mOnly" aria-label="메뉴">☰ 메뉴</button></h1><div class="sub">V1.3 · <span id="who"></span></div><div id="routes"></div><div id="topBtns"><button id="ccB">☺ 캐릭터</button><button id="rkB">🏆 내 기록</button><button id="setB">✎ 세터</button><button id="tutB">📘 튜토리얼</button></div></div>
+<div id="top" class="card"><h1>CRUX <b>:</b> BEYOND THE HOLD <button id="menuB" class="mOnly" aria-label="메뉴">☰ 메뉴</button></h1><div class="sub">V1.4 · <span id="who"></span></div><div id="routes"></div><div id="topBtns"><button id="ccB">☺ 캐릭터</button><button id="rkB">🏆 내 기록</button><button id="setB">✎ 세터</button><button id="tutB">📘 튜토리얼</button></div></div>
 <div id="rank" class="card"><div style="font-weight:700">🏆 내 기록 TOP 5 · <span id="rkT"></span></div><ol id="rkL"></ol><div class="sub" id="rkS"></div></div>
 <div id="setter" class="card"></div>
 <div id="limbs" class="card"></div>
@@ -599,7 +601,9 @@ function updCam(dt){
  if(on){const ox=W>H?cc.offsetWidth/2:0,oy=W>H?0:cc.offsetHeight/2;if(!cam.view||!cam.view.enabled||cam.view.offsetX!==ox||cam.view.offsetY!==oy||cam.view.fullWidth!==W)cam.setViewOffset(W,H,ox,oy,W,H)}
  else if(cam.view&&cam.view.enabled)cam.clearViewOffset()}
 const ray=new THREE.Raycaster(),mp=new THREE.Vector2();let down=null,hov=null,hovOk=false,hovT=0;
-function pick(e){mp.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);ray.setFromCamera(mp,cam);const hit=ray.intersectObjects(holdMeshes)[0];return hit?hit.object.userData.h:null}
+function pick(e){mp.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);ray.setFromCamera(mp,cam);const hit=ray.intersectObjects(holdMeshes)[0];if(hit)return hit.object.userData.h;
+ if(e.pointerType==='mouse')return null;let best=null,bd=34;const v=new THREE.Vector3();
+ for(const h of holds){v.copy(h.pos).project(cam);if(v.z>1)continue;const d=Math.hypot((v.x+1)/2*innerWidth-e.clientX,(1-v.y)/2*innerHeight-e.clientY);if(d<bd){bd=d;best=h}}return best}
 function setHover(h,e){
  if(hov&&hov!==h)hov.mesh.material.emissive.setHex(0);
  hov=h;const tip=$('hover');
@@ -615,16 +619,17 @@ function setHover(h,e){
  tip.textContent=`${CNM[h.col]} ${TYPES[h.type].nm}${h.role==='top'?' · TOP':''} · ${h.pan.nm} · ${L[sel].nm}${L[sel].hand?'':' '+TECH[md]} ${hovOk?'가능':'✕ '+rr.why}`}
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 const PT=new Map();let pinch=0;const pd=()=>{const[a,b]=[...PT.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
-cv.addEventListener('pointerdown',e=>{PT.set(e.pointerId,{x:e.clientX,y:e.clientY});cv.setPointerCapture(e.pointerId);if(PT.size===2){down=null;pinch=pd();return}if(PT.size>2)return;down={x:e.clientX,y:e.clientY,drag:false,b:e.button};
+cv.addEventListener('pointerdown',e=>{if(e.isPrimary){PT.clear();pinch=0}PT.set(e.pointerId,{x:e.clientX,y:e.clientY});cv.setPointerCapture(e.pointerId);if(PT.size===2){down=null;pinch=pd();return}if(PT.size>2)return;down={x:e.clientX,y:e.clientY,drag:false,b:e.button};
  if(state==='set'&&e.button===0&&stSel!=null){const hit=setterPick(e),h=hit&&hit.object.userData.h;if(h&&h.di===stSel)down.mv=h}});
-const ptEnd=e=>{PT.delete(e.pointerId);if(PT.size<2)pinch=0};cv.addEventListener('pointercancel',e=>{ptEnd(e);down=null});
+const ptEnd=e=>{PT.delete(e.pointerId);if(PT.size<2)pinch=0};cv.addEventListener('pointercancel',e=>{ptEnd(e);down=null});cv.addEventListener('lostpointercapture',ptEnd);
+addEventListener('dblclick',e=>e.preventDefault(),{passive:false});addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 cv.addEventListener('pointermove',e=>{
  if(PT.has(e.pointerId))PT.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(PT.size===2&&pinch){const d=pd();camS.dist=THREE.MathUtils.clamp(camS.dist*pinch/d,1.4,11);pinch=d;return}
- if(down&&down.mv){if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>5)down.drag=true;if(!down.drag)return;mp.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);ray.setFromCamera(mp,cam);
+ if(down&&down.mv){if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>(e.pointerType==='mouse'?5:14))down.drag=true;if(!down.drag)return;mp.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);ray.setFromCamera(mp,cam);
   const hit=ray.intersectObjects(wallMeshes)[0];if(hit){const pn=hit.object.userData.pn,H=down.mv;down.to={p:pn.id,s:THREE.MathUtils.clamp(hit.point.x,pn.x0+.1,pn.x0+4.4),t:THREE.MathUtils.clamp(hit.point.dot(pn.u),.25,pn.h-.15)};
    H.mesh.position.copy(wallPt(pn,down.to.s,down.to.t));if(H.ring)H.ring.position.copy(H.mesh.position).addScaledVector(pn.n,.005)}return}
- if(down){const dx=e.clientX-down.x,dy=e.clientY-down.y;if(!down.drag&&Math.hypot(dx,dy)>5)down.drag=true;
+ if(down){const dx=e.clientX-down.x,dy=e.clientY-down.y;if(!down.drag&&Math.hypot(dx,dy)>(e.pointerType==='mouse'?5:14))down.drag=true;
   if(down.drag){camS.th=THREE.MathUtils.clamp(camS.th-dx*.006,-1.45,1.45);camS.ph=THREE.MathUtils.clamp(camS.ph+dy*.005,-.35,1.35);down.x=e.clientX;down.y=e.clientY}return}
  if(state==='set')return setterHover(e);setHover(pick(e),e)});
 cv.addEventListener('pointerup',e=>{ptEnd(e);if(down&&down.mv&&down.drag){if(down.to){Object.assign(draft.holds[stSel],down.to);commit()}else commit(false);down=null;return}if(down&&!down.drag&&state!=='char'){if(state==='set'){if(down.b===0)setterClick(e)}else if(state==='charge'){if(down.b!==0)cancelDyn();else{const h=pick(e);h===dyn.h?cancelDyn():h?setCoord(h):launch()}}else if(down.b===0){const h=pick(e);if(h&&e.pointerType!=='mouse'){setHover(h,e);clearTimeout(setHover.t);setHover.t=setTimeout(()=>$('hover').style.display='none',1800)}if(h)clickHold(h,e.shiftKey)}}down=null});
