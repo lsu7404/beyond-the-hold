@@ -1,5 +1,5 @@
-// CRUX service worker — V1.6
-const CACHE='crux-v1.6';
+// CRUX service worker — V1.7
+const CACHE='crux-v1.7';
 const CORE=['./','./index.html','./manifest.json'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()));

@@ -61,6 +61,11 @@ button.on{border-color:var(--acc);background:#3a3420}
 #cc input:not([type=range]){font:16px inherit;color:var(--ink);background:#1d2026;border:1px solid #3a3f48;border-radius:8px;padding:7px 9px}
 .sl{display:grid;grid-template-columns:1fr auto;font-size:13px;gap:2px}.sl b{color:var(--acc)}.sl input{grid-column:1/-1;accent-color:#ffd23f;height:28px}
 .stats{display:grid;gap:2px;font-size:12px;background:#1d2026;border-radius:8px;padding:8px}.stats div{display:flex;justify-content:space-between}.stats b{color:var(--acc)}
+#camp{position:absolute;right:10px;top:10px;bottom:10px;width:min(370px,calc(100vw - 20px));display:none;flex-direction:column;z-index:6}
+#camp .card{position:static;overflow:auto;display:grid;gap:8px;max-height:100%;align-content:start}#camp h2{font:800 21px/1.1 Archivo,"Noto Sans KR",sans-serif;margin:0}
+#camp .row{display:flex;gap:5px;flex-wrap:wrap}#camp .row button{flex:1}#camp .sub{font-size:11px}
+.stg{display:grid;gap:5px}.stg h3{margin:4px 0 0;font-size:13px}.pg{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.pg button{padding:4px 2px;font-size:13px;line-height:1.25;min-height:46px;font-weight:700}.pg button small{display:block;color:var(--acc);letter-spacing:1px;font-size:11px}.pg button:disabled{opacity:.35}
+.ach{display:grid;gap:1px;padding:6px 9px;border-radius:8px;background:#1d2026;font-size:12px;text-align:left;width:100%}.ach.u b{color:var(--acc)}.ach.lock{opacity:.5}.ach span{color:var(--dim)}
 #tut{display:none;left:50%;top:10px;transform:translateX(-50%);width:min(440px,calc(100vw - 20px));z-index:4;border-color:var(--acc);font-size:15px}#tut .tn{font:700 12px Archivo,sans-serif;color:var(--acc);margin-bottom:3px}#tut .row{display:flex;gap:6px;margin-top:8px;justify-content:flex-end}#tut button{min-height:34px;padding:4px 10px;font-size:13px}
 #load{position:absolute;inset:0;display:grid;place-items:center;font:800 22px Archivo,sans-serif;color:var(--acc)}
 .mOnly,#mbar,.tOnly{display:none}
@@ -83,17 +88,17 @@ body.touch .tech button:disabled{display:none}
 body.touch #dyn{top:54px!important;bottom:auto!important;width:min(340px,70vw)!important;padding:6px 10px}
 body.touch #tut{top:54px;font-size:13px;padding:8px 10px;width:min(440px,60vw)}
 body.touch #toast{top:auto;bottom:46%;white-space:normal;max-width:70vw;text-align:center}
-body.touch #cc{top:0;bottom:0;right:0;width:min(440px,62vw)}
+body.touch #cc,body.touch #camp{top:0;bottom:0;right:0;width:min(440px,62vw)}body.touch #camp .card{border-radius:0}
 body.touch #cc .card{border-radius:0;padding:10px 12px}body.touch #cc .card>.row:last-child{position:sticky;bottom:-10px;background:#16181d;padding:8px 0}
 @media(orientation:landscape){body.touch #tut{left:auto;right:8px;transform:none;width:min(330px,42vw);top:76px}}
-@media(orientation:portrait){body.touch #cc{width:100vw;top:36vh}body.touch #tut,body.touch #dyn{width:calc(100vw - 16px)!important;top:56px}}
+@media(orientation:portrait){body.touch #camp{width:100vw;top:22vh}body.touch #cc{width:100vw;top:36vh}body.touch #tut,body.touch #dyn{width:calc(100vw - 16px)!important;top:56px}}
 </style>
 </head>
 <body>
 <div id="load">CRUX 로딩 중…</div>
 <div id="mbar"><button id="menuB2" aria-label="메뉴">☰</button><span id="mRoute"></span><button id="fsB" aria-label="전체화면">⛶</button></div>
 <div id="left"><button id="drawX" class="tOnly">✕ 메뉴 닫기</button>
-<div id="top" class="card"><h1>CRUX <b>:</b> BEYOND THE HOLD <button id="menuB" class="mOnly" aria-label="메뉴">☰ 메뉴</button></h1><div class="sub">V1.6 · <span id="who"></span></div><div id="routes"></div><div id="topBtns"><button id="ccB">☺ 캐릭터</button><button id="rkB">🏆 내 기록</button><button id="setB">✎ 세터</button><button id="tutB">📘 튜토리얼</button><button id="sndB">🔊 소리 켬</button><button id="vibB">📳 진동 켬</button><button id="autoB" style="grid-column:1/-1">🎯 자동 선택 끔</button></div></div>
+<div id="top" class="card"><h1>CRUX <b>:</b> BEYOND THE HOLD <button id="menuB" class="mOnly" aria-label="메뉴">☰ 메뉴</button></h1><div class="sub">V1.7 · <span id="who"></span></div><div id="routes"></div><div id="topBtns"><button id="ccB">☺ 캐릭터</button><button id="rkB">🏆 내 기록</button><button id="setB">✎ 세터</button><button id="tutB">📘 튜토리얼</button><button id="sndB">🔊 소리 켬</button><button id="vibB">📳 진동 켬</button><button id="autoB" style="grid-column:1/-1">🎯 자동 선택 끔</button><button id="campB" class="on" style="grid-column:1/-1">🏔 캠페인 · 오늘의 문제 · 업적</button></div></div>
 <div id="rank" class="card"><div style="font-weight:700">🏆 내 기록 TOP 5 · <span id="rkT"></span></div><ol id="rkL"></ol><div class="sub" id="rkS"></div></div>
 <div id="setter" class="card"></div>
 <div id="limbs" class="card"></div>
@@ -102,10 +107,11 @@ body.touch #cc .card{border-radius:0;padding:10px 12px}body.touch #cc .card>.row
 <div id="hint" class="card"><b>Q W A S</b> 손발 선택 · <b>Z X C V B N</b> 발 기술 · <b>F</b> 플래깅 · <b>먼 홀드 클릭</b> 다이노 · <b>클릭</b> 홀드로 이동 · <b>손발 끝 드래그</b> 홀드에 놓기 · <b>Space</b> 놓기 · <b>드래그</b> 카메라 회전 · <b>휠</b> 줌 · <b>R</b> 재시작 · <b>✎</b> 루트 세터<br>목표: 양손을 TOP 홀드(흰 테두리)에 매칭</div>
 <div id="dyn" class="card" style="display:none;left:50%;bottom:78px;transform:translateX(-50%);width:min(340px,calc(100vw - 20px))"><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><div id="dynT" style="font-size:12px;flex:1"></div><button id="dynX" style="min-height:32px;padding:3px 10px">취소</button></div><div style="position:relative;height:16px;background:#3a3f48;border-radius:8px;overflow:hidden"><div id="dynZ" style="position:absolute;top:0;bottom:0;background:var(--ok);opacity:.8"></div><div id="dynN" style="position:absolute;top:-2px;bottom:-2px;width:4px;margin-left:-2px;background:#fff"></div></div></div>
 <div id="cc"></div>
+<div id="camp"></div>
 <div id="tut" class="card"><div class="tn" id="tutN"></div><div id="tutT"></div><div class="row"><button id="tutS">건너뛰기</button><button id="tutX">튜토리얼 끝내기</button></div></div>
 <div id="toast"></div>
 <div id="hover"></div>
-<div id="ov"><div class="card"><h2 id="ovT"></h2><p id="ovP"></p><button id="ovB">다시 시작 (R)</button></div></div>
+<div id="ov"><div class="card"><h2 id="ovT"></h2><p id="ovP"></p><button id="ovB">다시 시작 (R)</button> <button id="ovC" style="display:none">🏔 캠페인</button></div></div>
 <canvas id="c"></canvas>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
@@ -471,6 +477,29 @@ function chalkTick(dt){let any=false;for(let i=0;i<CHN;i++){if(chL[i]<=0){if(chA
  if(any){chG.attributes.position.needsUpdate=chG.attributes.a.needsUpdate=chG.attributes.sz.needsUpdate=true}
  chMat.uniforms.sc.value=ren.domElement.height*1.07}
 function onGrab(i,h,strong){const l=L[i];if(l.hand){SFX.grab(h.type);chalk(contactPt(i,h),strong?18:8,strong?1.6:.7,h.pan.n);vib(strong?30:10)}else SFX.foot()}
+let camp=null,dynoStreak=0;
+const CP=LS.get('crux.camp.v1')||{},DL=Object.assign({last:'',streak:0,done:{}},LS.get('crux.daily.v1')||{}),ACH=Object.assign({u:{},eq:'',n:{sends:0}},LS.get('crux.ach.v1')||{});
+const ACH_LIST=[['first_send','루키','첫 완등'],['sends10','단골 클라이머','완등 10회'],['flawless','무결점','추락 없이 완등 (캠페인·오늘의 문제)'],['dyno_first','다이노 입문','다이노 첫 성공'],['dyno3','도약의 달인','다이노 3연속 성공'],['kbar','니바 마스터','니바 첫 성공'],['heel','힐훅 장인','힐훅으로 홀드 잡기'],['thook','토훅 장인','토훅으로 홀드 잡기'],['drop','드롭니 장인','드롭니로 홀드 잡기'],['bike','바이시클 장인','바이시클로 홀드 잡기'],['flag','플래그 댄서','플래깅 사용'],['stars30','별 수집가','캠페인 별 30개'],['stars60','캠페인 정복자','캠페인 별 60개'],['daily3','꾸준한 클라이머','오늘의 문제 3일 연속']];
+function unlock(id){if(ACH.u[id])return;ACH.u[id]=Date.now();ACH.n=ACH.n||{sends:0};if(!ACH.eq)ACH.eq=id;LS.set('crux.ach.v1',ACH);const a=ACH_LIST.find(x=>x[0]===id);
+ setTimeout(()=>{toast('🏅 업적 달성: 『'+a[1]+'』 — '+a[2]);SFX.send()},900);applyChar()}
+const achTitle=()=>{const a=ACH.eq&&ACH.u[ACH.eq]&&ACH_LIST.find(x=>x[0]===ACH.eq);return a?a[1]:''};
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const POOL=[['jug'],['jug','jug','edge'],['jug','edge','pinch'],['edge','pinch','sloper','jug'],['edge','crimp','pinch','sloper'],['edge','pinch','sloper','crimp'],['crimp','sloper','pinch','edge'],['crimp','sloper','pinch','edge'],['crimp','sloper','pinch','edge','crimp']];
+function genProblem(o){const R=mulberry(o.seed),pn=PAN[o.pan],g=o.g,rock=o.rock,hs=[],
+ col=rock?'granite':['yellow','blue','pink','green','orange','purple'][(R()*6)|0],sc=pn.x0+1.7+R()*1.0,
+ near=(s,t,r)=>hs.some(h=>Math.hypot(h.s-s,h.t-t)<r);
+ const add=(s,t,ty,c,role='')=>{if(role===''&&near(s,t,.17))return;hs.push({p:o.pan,s:+s.toFixed(3),t:+t.toFixed(3),ty,col:c,rot:ty==='pinch'||ty==='foot'?0:(R()-.5)*.3,sd:((R()*1e9)|0)+1,sc:1,role})};
+ add(sc-.225,1.70,'jug',col,'lh');add(sc+.225,1.65,g>=5?'edge':'jug',col,'rh');add(sc-.225,.42,'foot',col,'lf');add(sc+.225,.45,'foot',col,'rf');
+ const n=Math.max(4,Math.round(2.35/(.38+.012*g))),ys=[],xs=[],pool=POOL[g];
+ for(let k=1;k<=n;k++){ys.push(1.7+k*2.35/n);const top=k===n;xs.push(top?sc+(R()-.5)*.1:sc+((k-1)%2?-1:1)*(.28+R()*.16)+(R()-.5)*.08)}
+ const skip=g>=6&&n>=5?2:-1;
+ ys.forEach((y,k)=>{if(k===skip)return;const top=k===n-1;add(xs[k],y,top?'jug':pool[(R()*pool.length)|0],col,top?'top':'')});
+ [[-.2,.85],[.35,1.1],[-.45,1.2]].forEach(([dx,y])=>add(sc+dx,y,'foot',col));
+ const nf=g<=2?2:g<=5?1.5:1;
+ ys.forEach((y,k)=>{if(k>=n-1)return;add(xs[k]+((k%2)?.32:-.32)+(R()-.5)*.08,y-1.05-R()*.1,'foot',col);if(R()<nf-1)add(xs[k]+((k%2)?-.3:.3),y-1.35-R()*.1,'foot',col)});
+ const dty=['jug','edge','crimp','sloper','pinch','foot'],dc=['pink','green','orange','purple','black','blue','yellow'].filter(c=>c!==col);
+ for(let i=0,tr=0;i<9&&tr<90;tr++){const s=pn.x0+.35+R()*3.8,t=.4+R()*3.6;if(near(s,t,.3))continue;add(s,t,dty[(R()*6)|0],rock?'granite':dc[(R()*dc.length)|0]);i++}
+ return{id:o.id,env:rock?'rock':'gym',name:o.name,holds:hs,par:Math.round(22+5.5*n-g*1.5),g,daily:!!o.daily}}
 const swO=V(),swV=V();
 function kick(a){const n=F.n,u=F.u;swV.addScaledVector(n,a*.9).addScaledVector(V(1,0,0),(Math.random()<.5?-1:1)*a*.5).addScaledVector(u,-a*.3)}
 function swayTick(dt){swV.addScaledVector(swO,-70*dt).addScaledVector(swV,-8*dt);swO.addScaledVector(swV,dt);if(swO.length()>.12)swO.setLength(.12)}
@@ -492,12 +521,12 @@ function reset(ri=route){
  P=solve(cs,P,300).P;pose(0);renderRoutes();
  camS.th=ri===2||ri===7?0:ROUTES[ri].start[0].pan.id?.35:-.25;camS.tgt.copy(P)}
 function toast(s){const t=$('toast');t.textContent=s;t.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.opacity=0,1800)}
-function fall(why){if(['fall','fallen','sent'].includes(state))return;$('dyn').style.display='none';dyn=null;state='fall';fallV=0;L.forEach(l=>{l.hold=null;l.mv=null;l.flag=false;l.knee=null});fall.why=why;SFX.fall();vib(35)}
+function fall(why){if(['fall','fallen','sent'].includes(state))return;if(isCamp())camp.falls++;$('dyn').style.display='none';dyn=null;state='fall';fallV=0;L.forEach(l=>{l.hold=null;l.mv=null;l.flag=false;l.knee=null});fall.why=why;SFX.fall();vib(35)}
 function startMove(h){
  if(state!=='play')return;const l=L[sel],md=l.hand?'toe':tech;
  if(l.mv)return toast(l.nm+' 이동 중');
  if(l.hold===h&&l.mode===md)return toast('이미 이 홀드에 있습니다');
- if(md==='kbar'){const r=canKnee(sel,h);if(!r.ok)return toast(l.nm+': '+r.why);l.knee=h;moves++;return toast(l.nm+' 니바! 무릎이 걸려 손을 쉴 수 있습니다')}
+ if(md==='kbar'){const r=canKnee(sel,h);if(!r.ok)return toast(l.nm+': '+r.why);l.knee=h;moves++;unlock('kbar');return toast(l.nm+' 니바! 무릎이 걸려 손을 쉴 수 있습니다')}
  const r=canReach(sel,h,md);if(!r.ok)return toast(l.nm+': '+r.why);
  l.mv={from:l.end.clone(),h,t:0,mode:md};l.hold=null;l.knee=null;l.flag=false;moves++}
 function autoPick(h){const cand=[];
@@ -548,18 +577,18 @@ function toggleFlag(){
  if(l.flag){l.flag=false;l.mode='toe';return toast(l.nm+' 플래깅 해제')}
  if(!L.some(o=>o.hand&&o.hold))return toast('손이 잡혀 있어야 플래깅할 수 있습니다');
  const cs=contacts(sel);const mx=cs.length?cs.reduce((s,c)=>s+c.pt.x,0)/cs.length:P.x;
- l.fdir=Math.sign(P.x-mx)||l.side;l.hold=null;l.mv=null;l.flag=true;l.mode='flag';moves++;toast(l.nm+' 플래깅')}
+ l.fdir=Math.sign(P.x-mx)||l.side;l.hold=null;l.mv=null;l.flag=true;l.mode='flag';moves++;unlock('flag');toast(l.nm+' 플래깅')}
 function release(){const l=L[sel];if(state!=='play'||!(l.hold||l.flag))return;if(l.knee){l.knee=null;return toast(l.nm+' 니바 해제')}l.hold=null;l.flag=false;l.mode='toe';toast(l.nm+' 놓음')}
 
 function update(dt){
  if(state==='set')return;
- if(state==='char'){camS.th+=dt*.15;pose(dt);return}
+ if(state==='char'){pose(dt);return}
  swayTick(dt);
  if(state==='charge'){dyn.t+=dt;const ph=(dyn.t/1.6)%1;dyn.v=ph<.5?ph*2:2-ph*2;$('dynN').style.left=dyn.v*100+'%'}
  if(state==='flight'){tNow=(performance.now()-t0)/1000;flight(dt)}
  else if(state==='play'||state==='charge'){
   tNow=(performance.now()-t0)/1000;
-  L.forEach((l,i)=>{if(l.mv){l.mv.t+=dt/.45;if(l.mv.t>=1){l.hold=l.mv.h;l.mode=l.mv.mode;l.mv=null;onGrab(i,l.hold,0);
+  L.forEach((l,i)=>{if(l.mv){l.mv.t+=dt/.45;if(l.mv.t>=1){l.hold=l.mv.h;l.mode=l.mv.mode;l.mv=null;onGrab(i,l.hold,0);if(!l.hand&&{heel:1,thook:1,drop:1,bike:1}[l.mode])unlock(l.mode);
    const m=L[i^1];if(!l.hand&&m.hold===l.hold&&l.mode!=='bike'&&m.mode!=='bike'){m.hold=null;m.knee=null;toast('발 교체: '+l.nm+' ↔ '+m.nm)}}}});
   // foot friction on overhang
   L.forEach((l,i)=>{if(!l.hand&&l.hold&&l.hold.pan.id&&(l.mode==='toe'||l.mode==='drop')&&!l.knee&&!(L[i^1].hold===l.hold&&L[i^1].mode==='bike')&&TYPES[l.hold.type].fs<.5){
@@ -587,7 +616,7 @@ function update(dt){
   if(!L.some(l=>l.hand&&l.hold)&&!kb)fall(L.some(l=>l.hand&&l.st<=0)?'악력이 모두 소진되었습니다':'손이 모두 홀드에서 떨어졌습니다');
   const R=ROUTES[route];
   if(state==='play'&&L[0].hold===R.top&&L[1].hold===R.top){state='sent';SFX.send();vib([20,40,20,40,90]);if(route===7){tutDone();return}const rk=addRecord(+tNow.toFixed(1),moves);
-   showOv('완등!',`${CH.name} · ${R.nm} · ${tNow.toFixed(1)}초 · ${moves}무브 · ${rk===0?'개인 최고 기록!':rk>0?'내 기록 '+(rk+1)+'위':'TOP 5 밖'}`);if(rk>=0)openRank(true)}
+   showOv('완등!',`${CH.name} · ${R.nm} · ${tNow.toFixed(1)}초 · ${moves}무브 · ${rk===0?'개인 최고 기록!':rk>0?'내 기록 '+(rk+1)+'위':'TOP 5 밖'}`);if(rk>=0)openRank(true);afterSend()}
   const sol=solve(contacts(),P,20);P.lerp(sol.P,1-Math.exp(-8*dt));
  }else if(state==='fall'){
   fallV+=9.8*dt;P.y-=fallV*dt;P.addScaledVector(F.n,.5*dt);
@@ -601,11 +630,11 @@ function flight(dt){
  l.mv=null;if(l2)l2.mv=null;state='play';dyn=null;
  if(d.res==='ok'||d.res==='over'){l.hold=d.h;l.mode='toe';if(l2){l2.hold=d.h2;l2.mode='toe'}
   {const dy=d.kind==='dyno',ov=d.res==='over';onGrab(d.li,d.h,1);if(l2)onGrab(d.li^1,d.h2,1);
-   kick(dy?(ov?1.1:.8):.25);if(dy){SFX.land(ov?1.2:1);shake(ov?.1:.065);vib(ov?[50,30,70]:[40,25,55])}else{SFX.land(.5);shake(.02);vib(22)}}
+   kick(dy?(ov?1.1:.8):.25);if(dy){dynoStreak++;unlock('dyno_first');if(dynoStreak>=3)unlock('dyno3')}if(dy){SFX.land(ov?1.2:1);shake(ov?.1:.065);vib(ov?[50,30,70]:[40,25,55])}else{SFX.land(.5);shake(.02);vib(22)}}
   if(d.res==='over'){l.st=Math.max(1,l.st-25);toast('과한 힘! 잡았지만 악력을 크게 썼습니다')}else toast((d.h2?'코디네이션 ':'')+d.nm+' 성공!');
   const cut=catchFix(d.li);if(cut.length)setTimeout(()=>toast(cut.join('·')+' 떨어짐 (몸이 늘어남)'),900)}
  else{const why=d.res==='short'?'힘이 부족해 닿지 않았습니다':'너무 세게 뛰어 홀드에서 튕겨 나갔습니다';
-  if(d.kind==='dyno')fall('다이노 실패: '+why);
+  if(d.kind==='dyno'){dynoStreak=0;fall('다이노 실패: '+why)}
   else{L.forEach(o=>{if(o.hand&&o.hold)o.st=Math.max(0,o.st-8)});fxSlip();kick(.4);toast('데드포인트 실패: '+why)}}}
 function pose(dt){
  const cs=contacts();if(cs.length)F=frameOf(cs.map(c=>c.h),P);
@@ -714,7 +743,7 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase(),i=L.findIndex(l=>l.k=
  else if(k==='arrowleft')camS.th-=.1;else if(k==='arrowright')camS.th+=.1;else if(k==='arrowup')camS.ph+=.08;else if(k==='arrowdown')camS.ph-=.08});
 
 // ---------- UI ----------
-function showOv(t,p){$('ovT').textContent=t;$('ovT').style.color=t==='추락'?'var(--bad)':'var(--acc)';$('ovP').textContent=p;$('ov').style.display='grid'}
+function showOv(t,p){$('ovC').style.display=isCamp()?'inline-block':'none';$('ovT').textContent=t;$('ovT').style.color=t==='추락'?'var(--bad)':'var(--acc)';$('ovP').textContent=p;$('ov').style.display='grid'}
 $('ovB').onclick=()=>reset();
 function renderRoutes(){const list=[[0,ROUTES[0]],[1,ROUTES[1]]];LIB.forEach((c,ci)=>{const tp=c.holds.find(d=>d.role==='top');list.push([2,{nm:'★ '+c.name+(c.env==='rock'?' ⛰':''),col:tp?tp.col:'yellow'},ci])});list.push([3,ROUTES[3]],[4,ROUTES[4]],[5,ROUTES[5]],[6,ROUTES[6]]);
  $('routes').innerHTML=list.map(([i,r,ci])=>`${i===3?'<div class="sub" style="margin-top:3px">⛰ 자연 암벽</div>':i===0?'<div class="sub">🏢 실내 짐</div>':''}<button data-r="${i}" data-c="${ci??''}" class="${i===route&&(i!==2||custom===LIB[ci])?'on':''}"><span class="dot" style="background:#${COL[r.col].toString(16).padStart(6,'0')}"></span>${r.nm}</button>`).join('');
@@ -823,7 +852,7 @@ function applyChar(){const c=CH,k=c.h/175,ka=(c.h+c.ape)/(175+2),f=c.g==='f';
  Object.assign(B,{k,sh:.5*k,sw:(f?.17:.19)*k,hw:(f?.1:.09)*k,th:Math.sqrt(c.wt/68)*(f?.9:1),
   gm:(c.wt/68)/(c.grip/45)*(1.15-c.end*.03),rec:8*(.6+c.end*.08),pw:THREE.MathUtils.clamp(.75+.5*(c.grip/c.wt-.4)/.4,.7,1.3)});
  mSkin.color.setHex(c.skin);mChalk.color.setHex(c.skin).lerp(new THREE.Color(0xffffff),.45);mShirt.color.setHex(c.shirt);mPant.color.setHex(c.pant);mHair.color.setHex(c.hairc);
- $('who').textContent=`${c.name} · ${c.h}cm · 악력 ${c.grip}kg`;
+ $('who').textContent=`${c.name}${achTitle()?' 『'+achTitle()+'』':''} · ${c.h}cm · 악력 ${c.grip}kg`;
  $('ccStats').innerHTML=[['팔 리치(어깨→손끝)',Math.round((L[0].a+L[0].b+.08)*100)+'cm'],['체중 대비 악력',Math.round(c.grip/c.wt*100)+'%'],['악력 소모 배율','×'+B.gm.toFixed(2)],['회복 속도',B.rec.toFixed(1)+'/s'],['다이노 거리',(1.1*B.pw).toFixed(2)+'m']].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}
 const SL=[['h','키',150,200,1,'cm'],['ape','윙스팬 − 키 (Ape index)',-8,12,1,'cm'],['wt','체중',40,110,1,'kg'],['grip','악력',20,80,1,'kg'],['end','지구력',1,10,1,'']];
 $('cc').innerHTML=`<div class="card"><div style="display:flex;align-items:center;gap:8px"><h2 style="flex:1">캐릭터 만들기</h2><button id="ccGo2" class="on">시작 ▶</button></div><label class="sh" for="ccName">이름</label><input id="ccName" maxlength="16">
@@ -834,7 +863,7 @@ ${Object.entries(PAL).map(([k,arr])=>`<div class="sh">${{skin:'피부',shirt:'�
 function ccSync(){$('ccName').value=CH.name;document.querySelectorAll('#cc [data-g]').forEach(b=>b.classList.toggle('on',b.dataset.g===CH.g));
  SL.forEach(([k,,,,,u])=>{$('s_'+k).value=CH[k];$('v_'+k).textContent=(k==='ape'&&CH[k]>0?'+':'')+CH[k]+u});
  document.querySelectorAll('#cc [data-p]').forEach(b=>b.classList.toggle('on',+b.dataset.v===CH[b.dataset.p]))}
-function ccChange(){LS.set('crux.char.v1',CH);applyChar();ccSync();if(state!=='set'){const keep=route;reset(keep);state='char';camS.th=-.5;camS.dist=innerWidth<innerHeight?4.4:3.4}}
+function ccChange(){LS.set('crux.char.v1',CH);applyChar();ccSync();if(state!=='set'){const keep=route,was=state==='char',c0={th:camS.th,ph:camS.ph,d:camS.dist,t:camS.tgt.clone()};reset(keep);state='char';if(was){camS.th=c0.th;camS.ph=c0.ph;camS.dist=c0.d;camS.tgt.copy(c0.t)}else{camS.th=-.5;camS.dist=innerWidth<innerHeight?4.4:3.4}}}
 $('ccName').oninput=e=>{CH.name=e.target.value.trim().slice(0,16)||'클라이머';LS.set('crux.char.v1',CH);applyChar()};
 document.querySelectorAll('#cc [data-g]').forEach(b=>b.onclick=()=>{CH.g=b.dataset.g;ccChange()});
 SL.forEach(([k])=>$('s_'+k).oninput=e=>{CH[k]=+e.target.value;ccChange()});
@@ -885,6 +914,52 @@ function tutTick(){if(!tut.on||route!==7)return;$('tut').style.visibility=state=
  const g=TUT[tut.i].g&&TG(TUT[tut.i].g);tutRing.visible=!!g&&state!=='fallen';
  if(g){tutRing.position.copy(g.pos).addScaledVector(g.pan.n,.03);tutRing.quaternion.setFromRotationMatrix(basis(V(1,0,0),g.pan.u,g.pan.n));const k=1+.15*Math.sin(performance.now()/180);tutRing.scale.setScalar(k);g.mesh.material.emissive.setHex(0x6a5200)}}
 $('tutB').onclick=()=>{drawer(false);tutStart()};$('tutX').onclick=()=>{LS.set('crux.tut.done',1);tutEnd()};$('tutS').onclick=()=>{if(tut.i<TUT.length-1){tut.i++;tutShow()}else{LS.set('crux.tut.done',1);tutEnd()}};
+
+// ---------- campaign / daily / achievements ----------
+const STG=[{nm:'실내 수직벽',need:0,pan:0,gr:[0,0,0,1,1,1,2,2]},{nm:'실내 오버행',need:9,pan:1,gr:[2,2,3,3,3,4,4,4]},{nm:'화강암 수직',need:22,pan:0,rock:1,gr:[3,3,4,4,5,5,5]},{nm:'루프 암벽',need:40,pan:1,rock:1,gr:[5,5,6,6,7,7,8]}];
+const STGP=STG.map((S,i)=>S.gr.map((g,j)=>({id:'s'+i+'p'+j,i,j,g,n:S.gr.slice(0,j+1).filter(x=>x===g).length})));
+const ALLP=STGP.flat(),PROBS={};
+function problem(id){if(PROBS[id])return PROBS[id];const p=ALLP.find(x=>x.id===id),S=STG[p.i];return PROBS[id]=genProblem({id,name:`V${p.g}-${p.n} · ${S.nm}`,g:p.g,pan:S.pan,rock:!!S.rock,seed:1000*(p.i+1)+p.j*37+11+(id==='s2p4'?3:0)})}
+const pad=n=>String(n).padStart(2,'0'),dKey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const todayKey=()=>dKey(new Date()),ydayKey=()=>{const d=new Date();d.setDate(d.getDate()-1);return dKey(d)};
+function hashNum(x){let h=2166136261;for(let i=0;i<x.length;i++){h^=x.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function dailyProblem(){const k=todayKey(),id='d'+k;if(PROBS[id])return PROBS[id];const sd=hashNum(k),g=[4,1,2,2,3,3,5][new Date().getDay()];
+ return PROBS[id]=genProblem({id,name:`오늘의 문제 ${k.slice(5).replace('-','/')} · V${g}`,g,pan:(sd>>3)%2,rock:sd%3===0,seed:sd%100000+7,daily:1})}
+const starSum=s=>s.reduce((a,b)=>a+b,0),starTotal=()=>Object.values(CP).reduce((a,c)=>a+starSum(c.s),0);
+const isCamp=()=>route===2&&!!camp&&custom===camp.data;
+function campStart(data){custom=data;layout='';camp={id:data.id,data,falls:0};closeCamp();reset(2)}
+function nextProb(){if(!camp||camp.data.daily)return null;const i=ALLP.findIndex(p=>p.id===camp.id);for(let k=i+1;k<ALLP.length;k++)if(starTotal()>=STG[ALLP[k].i].need)return ALLP[k].id;return null}
+function afterSend(){
+ ACH.n=ACH.n||{sends:0};ACH.n.sends++;LS.set('crux.ach.v1',ACH);unlock('first_send');if(ACH.n.sends>=10)unlock('sends10');
+ if(!isCamp())return;const c=camp,d=c.data,t=+tNow.toFixed(1);let txt='';
+ if(c.falls===0)unlock('flawless');
+ if(d.daily){const key=d.id.slice(1);if(!DL.done[key]){DL.streak=DL.last===ydayKey()?DL.streak+1:1;DL.last=key;DL.done[key]=1;const ks=Object.keys(DL.done).sort();while(ks.length>30)delete DL.done[ks.shift()];LS.set('crux.daily.v1',DL)}
+  if(DL.streak>=3)unlock('daily3');txt=` · 오늘의 문제 완료! 연속 ${DL.streak}일`}
+ else{const st=[1,t<=d.par?1:0,c.falls===0?1:0],old=CP[c.id]?CP[c.id].s:[0,0,0],ns=old.map((v,i)=>v||st[i]);CP[c.id]={s:ns};LS.set('crux.camp.v1',CP);
+  const tot=starTotal();if(tot>=30)unlock('stars30');if(tot>=60)unlock('stars60');
+  txt=` · 별 ${'★'.repeat(starSum(ns))+'☆'.repeat(3-starSum(ns))} (완등 ✓ · 시간 ${st[1]?'✓':'✗'} par ${d.par}s · 무추락 ${st[2]?'✓':'✗'}) · 총 ★${tot}`}
+ $('ovP').textContent+=txt;c.falls=0;
+ const nx=nextProb();if(nx){$('ovB').textContent='다음 문제 ▶';$('ovB').onclick=()=>campStart(problem(nx))}
+ $('ovC').onclick=()=>{$('ov').style.display='none';openCamp()}}
+$('ovC').onclick=()=>{$('ov').style.display='none';openCamp()};
+let campTab='p';
+function openCamp(tab){if(tab)campTab=tab;drawer(false);$('camp').style.display='flex';renderCamp()}
+function closeCamp(){$('camp').style.display='none'}
+function renderCamp(){const tot=starTotal(),key=todayKey(),stars=n=>'★'.repeat(n)+'☆'.repeat(3-n),nu=Object.keys(ACH.u).length;
+ let h=`<div class="card"><div style="display:flex;gap:6px;align-items:center"><h2 style="flex:1">🏔 캠페인 <span style="color:var(--acc)">★ ${tot}/${ALLP.length*3}</span></h2><button id="campX">닫기 ✕</button></div>
+<div class="row"><button data-tab="p" class="${campTab==='p'?'on':''}">문제</button><button data-tab="a" class="${campTab==='a'?'on':''}">🏅 업적 ${nu}/${ACH_LIST.length}</button></div>`;
+ if(campTab==='p'){
+  h+=`<button id="dailyB" class="on">📅 오늘의 문제 · ${DL.done[key]?'완료 ✓':'도전'} · 연속 ${DL.last===key||DL.last===ydayKey()?DL.streak:0}일</button>
+<div class="sub">별 3개 — ① 완등 ② 제한 시간(par) 안에 완등 ③ 문제를 고른 뒤 한 번도 추락하지 않고 완등. 별을 모으면 새 암장·암벽이 열립니다.</div>`;
+  STG.forEach((S,i)=>{const open=tot>=S.need;h+=`<div class="stg"><h3>${i+1}. ${S.nm}${open?'':` · 🔒 별 ${S.need}개 필요 (현재 ${tot})`}</h3><div class="pg">`+STGP[i].map(p=>`<button data-pid="${p.id}" ${open?'':'disabled'}>V${p.g}<small>${stars(CP[p.id]?starSum(CP[p.id].s):0)}</small></button>`).join('')+'</div></div>'})}
+ else h+=ACH_LIST.map(([id,t,d])=>`<button class="ach ${ACH.u[id]?'u':'lock'}" data-eq="${id}" ${ACH.u[id]?'':'disabled'}><b>${ACH.u[id]?'🏅':'🔒'} ${t}${ACH.eq===id?' · 착용 중':''}</b><span>${d}</span></button>`).join('')+'<div class="sub">달성한 칭호를 누르면 캐릭터 이름 옆에 표시됩니다.</div>';
+ $('camp').innerHTML=h+'</div>';
+ $('campX').onclick=closeCamp;
+ $('camp').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{campTab=b.dataset.tab;renderCamp()});
+ $('camp').querySelectorAll('[data-pid]').forEach(b=>b.onclick=()=>campStart(problem(b.dataset.pid)));
+ $('camp').querySelectorAll('[data-eq]').forEach(b=>b.onclick=()=>{ACH.eq=ACH.eq===b.dataset.eq?'':b.dataset.eq;LS.set('crux.ach.v1',ACH);applyChar();renderCamp()});
+ const d=$('dailyB');if(d)d.onclick=()=>campStart(dailyProblem())}
+$('campB').onclick=()=>openCamp();
 
 // ---------- loop ----------
 let last=performance.now(),acc=0;
