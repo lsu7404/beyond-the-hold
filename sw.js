@@ -1,6 +1,6 @@
-// CRUX service worker — V1.8
-const CACHE='crux-v1.8';
-const CORE=['./','./index.html','./manifest.json'];
+// CRUX service worker — V1.9
+const CACHE='crux-v1.9';
+const CORE=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()));
 });
