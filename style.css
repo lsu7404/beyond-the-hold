@@ -113,7 +113,13 @@ body.touch #tut{left:auto;right:8px;transform:none;width:min(330px,calc(42*var(-
 .lmsg{margin-top:10px;font-size:13px;color:#f3e6da}
 #title{position:fixed;inset:0;display:none;align-items:center;justify-items:start;z-index:9;overflow:hidden}
 #title .tbox{position:relative;z-index:1;margin-left:max(calc(5*var(--vw)),calc(var(--sl) + 16px));width:min(350px,calc(46*var(--vw)));display:grid;gap:8px}
-#title .t2{margin:2px 0 10px}
+#title .t2{margin:2px 0 6px}
+#mseg{display:grid;grid-template-columns:1fr 1fr;gap:4px}#title #mseg button{min-height:34px;font-size:13px;padding:0 8px;background:rgba(24,17,34,.55);color:#cdbfc6}#title #mseg button.on{background:#fff;color:#1a1208}
+body.free #title #tCamp{background:linear-gradient(100deg,#4fd1c5,#8ff0d0 62%)}body.free #title .tduo{grid-template-columns:1fr}
+.cbs{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;text-align:left}.cb span{font-size:12px;color:#d9c8bd}.cb b{float:right;font-size:12px}.cb b i{font-style:normal;color:#8dff3a;margin-left:3px}.cb em{display:block;clear:both;height:5px;background:#ffffff1c;border-radius:3px;margin-top:3px;overflow:hidden}.cb u{display:block;height:100%;background:linear-gradient(90deg,#ff8a2b,#ffd23f);border-radius:3px;transition:width .6s}.cb.up b{color:#ffe02e}.cb.up u{background:#8dff3a}
+#stgOv #soX{grid-template-columns:repeat(4,1fr);gap:0 14px;margin:8px auto 0;max-width:540px}#stgOv #soX .cb span{font-size:11px;white-space:nowrap}#stgOv #soX .cb b{font-size:11px}
+#crN{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:60;background:rgba(10,7,16,.72)}#crN .card{width:min(460px,calc(90*var(--vw)));max-height:calc(94*var(--vh));overflow:auto}#crN p{margin:4px 0 8px}#crN h2{margin:2px 0 6px}#crN .sub{margin:12px 0 10px}#cc .cbs,#char .cbs,.cbs{margin-bottom:10px}#crN .on{width:100%;margin-top:10px;min-height:46px}
+#title .mst{margin-left:8px;letter-spacing:.02em}
 #title .tbox>*{animation:tin .5s cubic-bezier(.2,.8,.2,1) both}#title .tbox>:nth-child(2){animation-delay:.05s}#title .tbox>:nth-child(3){animation-delay:.1s}#title .tbox>:nth-child(4){animation-delay:.15s}#title .tbox>:nth-child(5){animation-delay:.2s}
 @keyframes tin{from{opacity:0;translate:-34px 0}to{opacity:1;translate:0 0}}
 #title button{font-weight:700;border:0;border-radius:0;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);background:rgba(24,17,34,.80);color:#fff;transition:filter .12s,transform .12s}

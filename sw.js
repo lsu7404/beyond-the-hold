@@ -1,6 +1,6 @@
 // CRUX service worker
-const CACHE='crux-v4.5';
-const CORE=['./','./index.html','./style.css?v=4.5','./game.js?v=4.5','./i18n.js?v=4.5','./manifest.json','./key-land.webp','./body.js?v=4.5','./env.js?v=4.5','./icon35-192.png','./icon35-512.png'];
+const CACHE='crux-v5.0';
+const CORE=['./','./index.html','./style.css?v=5.0','./game.js?v=5.0','./i18n.js?v=5.0','./manifest.json','./key-land.webp','./body.js?v=5.0','./env.js?v=5.0','./icon35-192.png','./icon35-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE).catch(()=>{})).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
