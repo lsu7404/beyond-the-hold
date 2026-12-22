@@ -1,10 +1,10 @@
-// CRUX : Beyond the Hold 3.7 — game code
+// CRUX : Beyond the Hold 3.8 — game code
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {EN_D,EN_EX,EN_RX} from './i18n.js?v=3.7';
+import {EN_D,EN_EX,EN_RX} from './i18n.js?v=3.8';
 {
 
 const TOUCH=matchMedia('(pointer:coarse)').matches||Math.min(window.innerWidth,window.innerHeight)<520;if(TOUCH)document.body.classList.add('touch');
-const VER='V3.7';const $=i=>document.getElementById(i);
+const VER='V3.8';const $=i=>document.getElementById(i);
 const VW=()=>window.ROT?window.innerHeight:window.innerWidth,VH=()=>window.ROT?window.innerWidth:window.innerHeight,ex=e=>window.ROT?e.clientY:e.clientX,ey=e=>window.ROT?window.innerWidth-e.clientX:e.clientY;
 addEventListener('pointerup',()=>{try{const o=screen.orientation;if(TOUCH&&o&&o.lock&&(document.fullscreenElement||matchMedia('(display-mode:fullscreen),(display-mode:standalone)').matches))o.lock('landscape').catch(()=>{})}catch(e){}},{once:true});
 
@@ -350,6 +350,8 @@ function shadeRock(g,amp,lichen=1){const p=g.attributes.position,c=new THREE.Col
  g.setAttribute('color',new THREE.Float32BufferAttribute(col,3))}
 function boulder(r,sx,sy,sz,x,y,z,sd){const g=new THREE.IcosahedronGeometry(r,TOUCH?16:22),p=g.attributes.position;
  for(let i=0;i<p.count;i++){const v=V(p.getX(i),p.getY(i),p.getZ(i)),e=Math.abs(noise2(v.x*2.6+sd*3,v.y*2.1+v.z*2.3)),f=1+.18*noise2(v.x*1.4+sd,v.y*1.4-sd)+.06*noise2(v.z*4,v.x*4)-.07*(1-Math.min(1,e*5));p.setXYZ(i,v.x*f,v.y*f,v.z*f)}
+ // carve the boulder back wherever it would cover a climbing face or the space in front of a top hold
+ for(let i=0;i<p.count;i++){const q=V(p.getX(i)*sx+x,p.getY(i)*sy+y,p.getZ(i)*sz+z);for(const pn of PAN.slice(0,2)){const e=Math.max(pn.x0-q.x,q.x-pn.x0-4.5);if(e>.55)continue;const t=q.dot(pn.u),d=q.dot(pn.n),mx=-.2+Math.max(0,t-pn.h-.35)*.25+Math.max(0,e)*2.2;if(d>mx)q.addScaledVector(pn.n,mx-d)}p.setXYZ(i,(q.x-x)/sx,(q.y-y)/sy,(q.z-z)/sz)}
  smoothN(g);shadeRock(g,1);const m=new THREE.Mesh(g,rockMat());m.scale.set(sx,sy,sz);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;rockG.add(m);occ(m,rockG)}
 function buildRockEnv(){rockG=new THREE.Group();scene.add(rockG);
  for(const pn of PAN.slice(0,2)){const g=new THREE.PlaneGeometry(4.6,pn.h+.15,96,96),p=g.attributes.position;
@@ -458,9 +460,10 @@ function sanitize(o){if(!o||!Array.isArray(o.holds))return null;const id=/^[a-z0
  const LD=o.env==='lead',holds=o.holds.slice(0,150).filter(d=>d&&(LD?d.p===3:(d.p===0||d.p===1))&&TYPES[d.ty]&&COL[d.col]&&isFinite(d.s)&&isFinite(d.t)).map(d=>{const pn=PAN[d.p];
   return{p:d.p,s:THREE.MathUtils.clamp(+d.s,pn.x0+.1,pn.x0+4.4),t:THREE.MathUtils.clamp(+d.t,.25,pn.h-.15),ty:d.ty,col:d.col,rot:isFinite(d.rot)?+d.rot:0,sd:(Math.abs(d.sd|0)||1),sc:d.ty==='volume'&&isFinite(d.sc)?THREE.MathUtils.clamp(+d.sc,.6,1.8):1,z:isFinite(d.z)?THREE.MathUtils.clamp(+d.z,0,.6):0,role:SLOT[d.role]||d.role==='top'?d.role:''}});
  return{id,env:o.env==='rock'||o.env==='lead'?o.env:'gym',name:String(o.name||'내 루트').slice(0,24),holds}}
-let LIB=(LS.get('crux.lib.v1')||[]).map(sanitize).filter(Boolean).slice(0,12);
+let LIB=(LS.get('crux.lib.v1')||[]).map(sanitize).filter(Boolean).slice(0,30);
 if(!LIB.length){const o=sanitize(LS.get('crux.custom.v1'));if(o)LIB.push(o)}
-custom=LIB[0]||null;draft=sanitize(LS.get('crux.draft.v1'))||(custom&&structuredClone(custom))||{name:'내 루트',holds:[]};
+const plOK=d=>{const has=k=>d.holds.some(x=>x.role===k);return(has('h2')||(has('lh')&&has('rh')))&&has('lf')&&has('rf')&&has('top')};
+custom=LIB.find(plOK)||null;draft=sanitize(LS.get('crux.draft.v1'))||(custom&&structuredClone(custom))||{name:'내 루트',holds:[]};
 
 // ---------- climber model ----------
 const L=[
@@ -557,16 +560,17 @@ diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.12,.74,.70),vCd.b*
 float bAO=mix(1.,vCd.r,${ao.toFixed(2)});diffuseColor.rgb*=mix(vec3(.34,.26,.26),vec3(1.),bAO);`).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
 {float fr=pow(1.-clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.),3.);totalEmissiveRadiance+=(diffuseColor.rgb*.8+.06)*fr*${rim.toFixed(2)}*bAO*vec3(1.,.93,.86);}`)};m.customProgramCacheKey=()=>'sc'+rim+'_'+ao;return m};
  const mS=sculpt(new THREE.MeshPhysicalMaterial({roughness:.50,sheen:.5,sheenRoughness:.5,sheenColor:new THREE.Color(0xff9f86),specularIntensity:.55}),.42),mT=sculpt(new THREE.MeshStandardMaterial({roughness:.82}),.40),mP=sculpt(new THREE.MeshStandardMaterial({roughness:.88}),.45),
-  mH=sculpt(new THREE.MeshPhysicalMaterial({roughness:.42,sheen:.6,sheenRoughness:.35,sheenColor:new THREE.Color(0x8a6a50)}),.55),mSh=sculpt(new THREE.MeshStandardMaterial({color:0xf0b321,roughness:.5}),.35),mRb=sculpt(new THREE.MeshStandardMaterial({color:0x202024,roughness:.72}),.4),mSt=sculpt(new THREE.MeshStandardMaterial({color:0x2b2b31,roughness:.7}),.3),mBg=sculpt(new THREE.MeshStandardMaterial({color:0x3b7d90,roughness:.9}),.4);
- const N=15,bones=Array.from({length:N},()=>{const b=new THREE.Bone();b.matrixAutoUpdate=false;b.matrixWorldAutoUpdate=false;return b}),ZX=V(-1,1,1),Q0=new THREE.Quaternion(),ONE=V(1,1,1),M4=()=>new THREE.Matrix4();
+  mH=sculpt(new THREE.MeshPhysicalMaterial({roughness:.42,sheen:.6,sheenRoughness:.35,sheenColor:new THREE.Color(0x8a6a50)}),.55),mSh=sculpt(new THREE.MeshStandardMaterial({color:0xf0b321,roughness:.5}),.35),mRb=sculpt(new THREE.MeshStandardMaterial({color:0x202024,roughness:.72}),.4),mSt=sculpt(new THREE.MeshStandardMaterial({color:0x2b2b31,roughness:.7}),.3),mBg=sculpt(new THREE.MeshStandardMaterial({color:0x2f8f9e,roughness:.9}),.4),mBt=sculpt(new THREE.MeshStandardMaterial({color:0xe07a24,roughness:.75}),.3);
+ const N=19,bones=Array.from({length:N},()=>{const b=new THREE.Bone();b.matrixAutoUpdate=false;b.matrixWorldAutoUpdate=false;return b}),ZX=V(-1,1,1),Q0=new THREE.Quaternion(),ONE=V(1,1,1),M4=()=>new THREE.Matrix4();
  const sets=[0,1].map(f=>{const J=D['J'+f].map(a=>V(...a)),lim=[];
   for(let li=0;li<4;li++){const s=li%2?1:-1,o=li<2?0:3,mir=v=>V(v.x*s,v.y,v.z),a=mir(J[o]),b=mir(J[o+1]),c=mir(J[o+2]),du=b.clone().sub(a),dl=c.clone().sub(b),la=du.length(),lb=dl.length();du.normalize();dl.normalize();
    const ax=c.clone().sub(a).normalize(),bend=b.clone().sub(a);bend.addScaledVector(du,-bend.dot(du));const off=b.clone().sub(a.clone().add(c).multiplyScalar(.5));off.addScaledVector(du,-off.dot(du)).normalize();
    const hy=dl.clone(),hz=V(0,0,1);hz.addScaledVector(hy,-hz.dot(hy)).normalize();const hx=V().crossVectors(hy,hz);
    lim.push({a,b,c,du,dl,la,lb,off,hz,qu:new THREE.Quaternion().setFromUnitVectors(Y,du),ql:new THREE.Quaternion().setFromUnitVectors(Y,dl),qh:new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(hx,hy,hz))})}
   const inv=[M4(),M4(),M4().makeTranslation(0,-.69,0)];for(const l of lim){inv.push(M4().compose(l.a,l.qu,ONE).invert(),M4().compose(l.b,l.ql,ONE).invert(),M4().compose(l.c,l.qh,ONE).invert())}
+  for(const l of lim)inv.push(M4().makeTranslation(-l.b.x,-l.b.y,-l.b.z));
   const sk=new THREE.Skeleton(bones,inv);sk.update=THREE.Skeleton.prototype.update;
-  const ms=[['skin',mS],['top',mT],['short',mP]].map(([n,m])=>{const o=new THREE.SkinnedMesh(geo(n+f),m);o.bindMode='detached';o.bind(sk,M4());o.bindMatrixInverse.identity();o.frustumCulled=false;o.castShadow=true;o.receiveShadow=true;o.visible=false;scene.add(o);return o});
+  const ms=[['skin',mS],['top',mT],['short',mP],['belt',mBt]].map(([n,m])=>{const o=new THREE.SkinnedMesh(geo(n+f),m);o.bindMode='detached';o.bind(sk,M4());o.bindMatrixInverse.identity();o.frustumCulled=false;o.castShadow=true;o.receiveShadow=true;o.visible=false;scene.add(o);return o});
   return{lim,ms,sw:f?.17:.19,hw:f?.10:.09,hair:geo('hair'+f)}});
  return{geo,sets,bones,mS,mT,mP,mH,mSh,mRb,mSt,mBg}})();
 const _bq=[0,1,2,3,4,5].map(()=>new THREE.Quaternion()),_bm=new THREE.Matrix4();
@@ -575,6 +579,7 @@ function bodyPose(Pv,R,fw){if(!BODY)return;const f=CH.g==='f'?1:0,S=BODY.sets[f]
  // pelvis hangs a little toward gravity / the feet for a natural spine curve
  const pu=R.tu.clone().multiplyScalar(1.7).add(F.u);{const kn=L[2].mid.clone().add(L[3].mid).multiplyScalar(.5).sub(Pv);pu.addScaledVector(kn.normalize(),-.35).normalize()}
  const pr=V().crossVectors(pu,fw).normalize(),pf=V().crossVectors(pr,pu),qp=_bq[1].setFromRotationMatrix(basis(pr,pu,pf));
+ const bz=f?.161:.163;bag.position.copy(Pv).addScaledVector(pr,0).addScaledVector(pu,-.013*B.sh/.5).addScaledVector(pf,bz*B.k*(.3+.7*th));bag.quaternion.copy(qp).multiply(_bq[5].setFromAxisAngle(V(1,0,0),-.03));
  const wx=B.sw/S.sw*(.55+.45*th);
  bn[0].matrixWorld.compose(Pv,qp,V(B.hw/S.hw*(.45+.55*th),B.sh/.5,B.k*(.3+.7*th)));
  bn[1].matrixWorld.compose(Pv,qt,V(wx,B.sh/.5,B.k*(.3+.7*th)*br));
@@ -584,9 +589,9 @@ function bodyPose(Pv,R,fw){if(!BODY)return;const f=CH.g==='f'?1:0,S=BODY.sets[f]
   qs.setFromUnitVectors(m.du.clone().applyQuaternion(qt),du).multiply(qt);
   let off=l.mid.clone().sub(l.root.clone().add(l.end).multiplyScalar(.5));off.addScaledVector(du,-off.dot(du));const om=off.length();let tw=0;
   if(om>1e-4){off.divideScalar(om);const b0=m.off.clone().applyQuaternion(qs);tw=Math.atan2(V().crossVectors(b0,off).dot(du),b0.dot(off))*THREE.MathUtils.smoothstep(om,.01,.05)}
-  const df=THREE.MathUtils.clamp(tw*.5,-1.05,1.05),w=(l.hand?.92:1)*tl*B.k;
+  const qU=qs.clone().premultiply(qr.setFromAxisAngle(du,tw));const df=THREE.MathUtils.clamp(tw*.5,-1.05,1.05),w=(l.hand?.92:1)*tl*B.k;
   qq.setFromAxisAngle(du,tw-df).multiply(qs).multiply(m.qu);bn[o].matrixWorld.compose(l.root,qq,V(w,la/m.la,w));
-  qs.premultiply(qr.setFromAxisAngle(du,tw));const pd=m.dl.clone().applyQuaternion(qs);qs.premultiply(qr.setFromUnitVectors(pd,dl));
+  qs.premultiply(qr.setFromAxisAngle(du,tw));const pd=m.dl.clone().applyQuaternion(qs);qs.premultiply(qr.setFromUnitVectors(pd,dl));bn[15+i].matrixWorld.compose(l.mid,qU.slerp(qs,.5),V(w,w,w));
   if(l.hand){const e=ends[i],z0=m.hz.clone().applyQuaternion(qs),z1=V(0,0,1).applyQuaternion(e.quaternion);z1.addScaledVector(dl,-z1.dot(dl));if(z1.lengthSq()>1e-4){z1.normalize();const a=THREE.MathUtils.clamp(Math.atan2(V().crossVectors(z0,z1).dot(dl),z0.dot(z1))*.5,-1.2,1.2);qs.premultiply(qr.setFromAxisAngle(dl,a))}
    bn[o+2].matrixWorld.compose(e.position,e.quaternion,V(B.k,B.k,B.k))}else bn[o+2].matrixWorld.identity();
   bn[o+1].matrixWorld.compose(l.mid,qs.multiply(m.ql),V(w,lb/m.lb,w))});
@@ -702,6 +707,12 @@ function canKnee(li,h){const l=L[li];
  const cs=contacts(li,1);cs.push({li,h,mode:'knee',knee:1,pt:kp});if(solve(cs,P,90).err>.03)return{why:'무릎이 닿지 않습니다'};return{ok:1}}
 function flagPt(l){const x=P.x+l.fdir*.55,y=Math.max(MAT_TOP+.2,P.y-.5),pn=panelAt(x);
  return(pn.id?wallPt(pn,x,y/Math.cos(A30)):V(x,y,0)).addScaledVector(pn.n,.04)}
+// knee placement: start from the natural direction, then turn around the hip-foot line only as far as wall and mat require
+const _kd=V(),_kc=V(),_k1=V(),_k2=V();
+function kneeIK(root,tgt,a,b,pole,mid,end,clr,fy){ik(root,tgt,a,b,pole,mid,end);const d=_kd.copy(end).sub(root),D=d.length();if(D<1e-4)return;d.divideScalar(D);const h=_k1.copy(mid).sub(root).dot(d);_kc.copy(root).addScaledVector(d,h);const r=_k1.copy(mid).sub(_kc).length();if(r<.012)return;_k1.divideScalar(1).copy(mid).sub(_kc).divideScalar(r);_k2.crossVectors(d,_k1);
+ const w=wallDist(_kc),con=[[w.n,w.d-clr],[Y,_kc.y-fy]];let th=0;
+ for(let it=0;it<3;it++)for(const[n,c]of con){const x=_k1.dot(n)*r,y=_k2.dot(n)*r,A=Math.hypot(x,y);if(A<1e-4)continue;const k=-c/A;if(k<=-1)continue;const ph=Math.atan2(y,x),lim=k>=1?0:Math.acos(k);let q=th-ph;q=Math.atan2(Math.sin(q),Math.cos(q));if(Math.abs(q)>lim)th=ph+Math.sign(q||1)*lim}
+ mid.copy(_kc).addScaledVector(_k1,r*Math.cos(th)).addScaledVector(_k2,r*Math.sin(th))}
 function ik(root,tgt,a,b,pole,mid,end){
  const D=tgt.clone().sub(root);let d=D.length();const dir=d>1e-6?D.divideScalar(d):pole.clone();
  d=THREE.MathUtils.clamp(d,Math.abs(a-b)+.01,a+b-.001);
@@ -735,7 +746,7 @@ function bgm(){const on=FX.mus;if(!AC)return;if(!on){if(BG){BG.g.gain.setTargetA
 function nz(t,dur,f,q,vol,type='bandpass',f2){const s=AC.createBufferSource();s.buffer=NB;s.loop=true;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+dur);fl.Q.value=q;
  const g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl);fl.connect(g);g.connect(MG);s.start(t,Math.random());s.stop(t+dur+.03)}
 // starting-gate tone: flat level, hard edges, like the timing system at a speed comp
-function beep(t,f,dur,vol=.34){const g=AC.createGain(),lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.004);g.gain.setValueAtTime(vol,t+dur-.02);g.gain.linearRampToValueAtTime(0,t+dur);
+function beep(t,f,dur,vol=.15){const g=AC.createGain(),lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.004);g.gain.setValueAtTime(vol,t+dur-.02);g.gain.linearRampToValueAtTime(0,t+dur);
  for(const[m,v,ty]of[[1,.62,'square'],[2,.22,'sine'],[1.003,.3,'sine']]){const o=AC.createOscillator(),q=AC.createGain();o.type=ty;o.frequency.value=f*m;q.gain.value=v;o.connect(q);q.connect(lp);o.start(t);o.stop(t+dur+.02)}lp.connect(g);g.connect(MG)}
 var rTm=0;const react=()=>{if(route!==8||!taMode||rTm)return true;const r=(performance.now()-t0)/1000;if(r<.1){fall((LANG==='en'?'False start! Reaction ':'부정 출발! 반응 ')+r.toFixed(3)+(LANG==='en'?'s (under 0.100s)':'초 (0.100초 미만)'));return false}rTm=r;toast((LANG==='en'?'Reaction ':'반응 속도 ')+r.toFixed(3)+(LANG==='en'?'s':'초'),1600);return true};
 function tn(t,dur,f,f2,vol,type='sine'){const o=AC.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);
@@ -1003,7 +1014,7 @@ function update(dt){
  else if(state==='play'||state==='charge'){
   if(cdT>0&&state==='play'){cdT-=Math.max(dt,rawDt||0);t0=performance.now();const sp=route===8,k=sp?(cdT>2?0:cdT>1?1:cdT>0?2:3):(cdT>2.2?0:cdT>1.2?1:cdT>.2?2:3),pk=+(cdn.dataset.k??-1);
    if(k!==pk){cdn.dataset.k=k;cdn.className=sp?'sp k'+k:'';if(sp)cdn.innerHTML='<i></i><i></i><i></i><b>'+tr(['준비','삐','삐','삐!'][k])+'</b>';else cdn.textContent=k<3?3-k:'GO!';
-    if(FX.snd&&AC){const T=AC.currentTime+.003;if(sp){if(k)beep(T,k===3?1320:880,k===3?.62:.16)}else beep(T,k===3?990:660,k===3?.3:.09,.16)}if(sp&&k===3)vib(40)}
+    if(FX.snd&&AC){const T=AC.currentTime+.003;if(sp){if(k)beep(T,k===3?1320:880,k===3?.62:.16)}else beep(T,k===3?990:660,k===3?.3:.09,.08)}if(sp&&k===3)vib(40)}
    cdn.style.opacity=1;if(cdT<=0){cdT=0;setTimeout(()=>{if(!cdT)cdn.style.opacity=0},sp?700:500)}}
   tNow=(performance.now()-t0)/1000;
   if(taMode&&state==='play'&&!cdT&&tNow>(route===9?420:TA_LIMIT))fall('제한 시간('+(route===9?420:TA_LIMIT)+'초)이 지났습니다');
@@ -1041,7 +1052,7 @@ function update(dt){
  }else if(state==='fall'){
   fallV+=9.8*dt;P.y-=fallV*dt;P.addScaledVector(F.n,.5*dt);
   const catchY=isLead()&&LASTCLIP?Math.max(MAT_TOP+.55,LASTCLIP-(fall.y0-LASTCLIP)-.7):MAT_TOP+.55;
-  if(P.y<=catchY){P.y=catchY;state='fallen';const roped=catchY>MAT_TOP+.56;if(route===9){var nb=leadSave();fall.why+=(roped?' (로프가 잡아 줬어요)':'')+(nb?' · 개인 최고 높이 갱신!':'')}SFX.land(roped?.5:1.1);shake(.12);vib([60,40,90]);showOv(/^(부정|False)/.test(fall.why||'')?'부정 출발':'추락',fall.why+(route>=8||LEADC()?` · 최고 높이 ${MAXH.toFixed(1)}m (${ROUTES[route].top.pos.y.toFixed(1)}m 중)`:'')+(route===7?' — 다시 시작하면 튜토리얼이 처음부터 이어집니다':''))}}
+  if(P.y<=catchY){P.y=catchY;state='fallen';const roped=catchY>MAT_TOP+.56;if(route===9){var nb=leadSave();fall.why+=(roped?' (로프가 잡아 줬어요)':'')+(nb?' · 개인 최고 높이 갱신!':'')}SFX.land(roped?.5:1.1);shake(.12);vib([60,40,90]);if(RL){$('ovB').textContent='처음부터 다시 (R)'}showOv(/^(부정|False)/.test(fall.why||'')?'부정 출발':'추락',fall.why+(RL?` · 릴레이 ${RL.i+1}/3에서 실패 — 1번째 문제부터 다시 시작합니다`:'')+(route>=8||LEADC()?` · 최고 높이 ${MAXH.toFixed(1)}m (${ROUTES[route].top.pos.y.toFixed(1)}m 중)`:'')+(route===7?' — 다시 시작하면 튜토리얼이 처음부터 이어집니다':''))}}
  pose(dt)}
 function flight(dt){
  const d=dyn,l=L[d.li],l2=d.h2?L[d.li^1]:null;d.t=Math.min(1,d.t+dt/(d.kind==='run'?d.T:d.kind==='dyno'?.6:.42));{const jt=d.kind==='run'?Math.max(0,Math.min(1,(d.t*d.T-d.Tr)/(d.T-d.Tr))):d.t;l.mv.t=jt;if(l2&&l2.mv)l2.mv.t=jt}
@@ -1076,15 +1087,16 @@ function pose(dt){
    if(!l.hand){const fl=MAT_TOP+.07;if(tgt.y<fl){const d=fl-tgt.y;tgt.y=fl;tgt.addScaledVector(F.n,Math.min(.35,d*.8))}}}
   if(l.hand&&l.hold&&l.st<35){const k=1-l.st/35,tm=performance.now();tgt.addScaledVector(F.u,Math.sin(tm*.05+i*2)*.014*k).addScaledVector(R.r,Math.cos(tm*.063+i)*.014*k)}
   const pole=l.hand?R.tu.clone().multiplyScalar(-.6).addScaledVector(R.r,.5*l.side).addScaledVector(F.n,.6)
-   :md==='heel'?R.r.clone().multiplyScalar(.6*l.side).addScaledVector(R.tu,.6).addScaledVector(F.n,.5)
-   :md==='thook'?F.n.clone().multiplyScalar(.8).addScaledVector(R.tu,.3)
-   :md==='drop'?R.tu.clone().multiplyScalar(-.8).addScaledVector(R.r,-.35*l.side).addScaledVector(F.n,.4)
-   :md==='bike'?F.n.clone().multiplyScalar(.8).addScaledVector(R.tu,-.1).addScaledVector(R.r,.2*l.side)
-   :md==='flag'?F.n.clone().multiplyScalar(.6).addScaledVector(R.r,.3*l.side).addScaledVector(R.tu,-.2)
-   :R.r.clone().multiplyScalar(.8*l.side).addScaledVector(F.n,.7).addScaledVector(R.tu,-.1);
+   :md==='heel'?R.r.clone().multiplyScalar(.75*l.side).addScaledVector(R.tu,.6).addScaledVector(F.n,.1)
+   :md==='thook'?R.r.clone().multiplyScalar(.6*l.side).addScaledVector(R.tu,.4).addScaledVector(F.n,.2)
+   :md==='drop'?R.tu.clone().multiplyScalar(-.7).addScaledVector(R.r,-.6*l.side).addScaledVector(F.n,.15)
+   :md==='bike'?R.r.clone().multiplyScalar(.7*l.side).addScaledVector(R.tu,.3).addScaledVector(F.n,.1)
+   :md==='flag'?F.n.clone().multiplyScalar(-.7).addScaledVector(R.r,.35*l.side).addScaledVector(R.tu,.2)
+   :R.r.clone().multiplyScalar((l.hold?.85:.22)*l.side).addScaledVector(R.tu,.45).addScaledVector(F.n,l.hold?-.30:-.8);
   l.root.copy(R.rt[i]);
   if(l.knee&&l.hold){l.mid.copy(kneePt(l.knee));const dk=tgt.clone().sub(l.mid);l.end.copy(l.mid).addScaledVector(dk.normalize(),Math.min(tgt.distanceTo(l.mid),l.b))}
-  else{ik(l.root,tgt,l.a,l.b,pole,l.mid,l.end);if(wallDist(l.mid).d<.06)ik(l.root,tgt,l.a,l.b,F.n,l.mid,l.end);if(!l.hand&&l.mid.y<MAT_TOP+.05){ik(l.root,tgt,l.a,l.b,V(0,1,0).addScaledVector(F.n,.6).addScaledVector(R.r,.4*l.side),l.mid,l.end)}}
+  else if(l.hand){ik(l.root,tgt,l.a,l.b,pole,l.mid,l.end);if(wallDist(l.mid).d<.06)ik(l.root,tgt,l.a,l.b,F.n,l.mid,l.end)}
+  else kneeIK(l.root,tgt,l.a,l.b,pole,l.mid,l.end,.075*B.k,MAT_TOP+.06);
   placeSeg(segs[i][0],l.root,l.mid);placeSeg(segs[i][1],l.mid,l.end);if(l.hand)placeSeg(segs[i][2],l.root,l.mid);else placeSeg(segs[i][2],l.mid,l.end);
   joints[i][0].position.copy(l.root);joints[i][1].position.copy(l.mid);joints[i][0].scale.setScalar(B.th);joints[i][1].scale.setScalar(B.th);
   const e=ends[i];e.scale.setScalar(B.k);
@@ -1126,7 +1138,8 @@ function updCam(dt){
   for(const pn of TALLP?[TALLP]:PAN.slice(0,2)){const nd=d.dot(pn.n);if(nd>-.02)continue;const w0=wallPt(pn,0,0),t=(.22-o.clone().sub(w0).dot(pn.n))/nd;if(t<=.3||t>=mx)continue;const q=o.clone().addScaledVector(d,t).sub(w0),u=q.dot(pn.u),x=q.x,x0=TALLP?-3:pn.x0;if(u>-.3&&u<pn.h+.3&&x>x0-.2&&x<x0+(TALLP?6:4.7))mx=t}
   if(mx<len)cam.position.copy(o).addScaledVector(d,Math.max(.9,mx));
   if(!camS.ray)camS.ray=new THREE.Ray();const R=camS.ray,hp=V();R.origin.copy(cam.position);R.direction.copy(o).sub(cam.position);const L0=R.direction.length();R.direction.divideScalar(L0||1);
-  for(const c of OCC){if(!c.g.visible)continue;const ins=c.b.containsPoint(cam.position),hit=ins||(R.intersectBox(c.b,hp)&&hp.distanceTo(cam.position)<L0-.35);c.m.visible=!hit}}
+  for(const c of OCC){if(!c.g.visible)continue;const ins=c.b.containsPoint(cam.position),hit=ins||(R.intersectBox(c.b,hp)&&hp.distanceTo(cam.position)<L0-.35);c.m.visible=!hit}
+  const tp=ROUTES[route]&&ROUTES[route].top;if(tp&&tp.pos&&rockG&&rockG.visible&&state!=='set'){const T=tp.pos;R.direction.copy(T).sub(cam.position);const L1=R.direction.length();R.direction.divideScalar(L1||1);for(const c of OCC){if(c.g===rockG&&c.m.visible&&(c.b.containsPoint(cam.position)||R.intersectBox(c.b,hp)&&hp.distanceTo(cam.position)<L1-.1)){camS.rc=camS.rc||new THREE.Raycaster();camS.rc.set(cam.position,R.direction);camS.rc.far=L1-.06;if(!camS.occT||performance.now()-camS.occT>120||c.tb==null){c.tb=camS.rc.intersectObject(c.m,false).length>0}if(c.tb)c.m.visible=false}else c.tb=null}if(!camS.occT||performance.now()-camS.occT>120)camS.occT=performance.now()}}
  cam.lookAt(camS.tgt);
  const cc=$('cc'),on=cc.style.display==='flex',W=VW(),H=VH();
  if(on){const ox=W>H?cc.offsetWidth/2:0,oy=W>H?0:cc.offsetHeight/2;if(!cam.view||!cam.view.enabled||cam.view.offsetX!==ox||cam.view.offsetY!==oy||cam.view.fullWidth!==W)cam.setViewOffset(W,H,ox,oy,W,H)}
@@ -1201,7 +1214,7 @@ function renderRoutes(){document.querySelectorAll('#taTabs button').forEach(b=>b
   RT.innerHTML='<div class="sub">🔥 릴레이 — 세 문제를 쉬지 않고 이어서 완등! 떨어지면 그 문제부터 다시 하고, 시간은 계속 흐릅니다.</div>'+RLY.map((r,k)=>{const g=r[2].reduce((a,i)=>a+goldOf(TL[i]),0);return card(`data-rl="${k}"`,r[0],r[1],'',best('rl'+k),g,RL&&RL.k===k)}).join('')
    +'<div class="sub">🏢 실내 — 내 최고 기록은 고스트로 함께 오릅니다</div>'+[0,1].map(i=>card(...fix(i))).join('')+TL.map((d,i)=>d.env==='rock'?'':card(...gt(d,i))).join('')
    +'<div class="sub">⛰ 자연 암벽</div>'+[3,4,5,6].map(i=>card(...fix(i))).join('')+TL.map((d,i)=>d.env==='rock'?card(...gt(d,i)):'').join('')
-   +(LIB.length?'<div class="sub">★ 내가 만든 루트</div>'+LIB.map((d,ci)=>card(`data-r="2" data-c="${ci}" data-g=""`,esc(d.name),d.env==='rock'?'자연 암벽':'실내','',best(rkOf(2,d)),goldOf(d),route===2&&custom===d&&!RL)).join(''):'')}
+   +(LIB.some(plOK)?'<div class="sub">★ 내가 만든 루트</div>'+LIB.map((d,ci)=>!plOK(d)?'':card(`data-r="2" data-c="${ci}" data-g=""`,esc(d.name),d.env==='rock'?'자연 암벽':'실내','',best(rkOf(2,d)),goldOf(d),route===2&&custom===d&&!RL)).join(''):'')}
  RT.querySelectorAll('button').forEach(b=>b.onclick=()=>{closeTA();hideTitle();taMode=true;RL=null;if(b.dataset.rl)return relay(+b.dataset.rl);if(b.dataset.t){custom=taList()[+b.dataset.t];layout='';reset(2);return}if(b.dataset.g){LEADG=+b.dataset.g;LS.set('crux.leadg.v1',LEADG)}if(b.dataset.c){custom=LIB[+b.dataset.c];layout=''}reset(+b.dataset.r)});if(typeof renderRank==='function')renderRank()}
 document.querySelectorAll('#taTabs button').forEach(b=>b.onclick=()=>{taTab=b.dataset.tab;renderRoutes()});
 $('limbs').innerHTML=L.map((l,i)=>`<button class="limb" id="lb${i}"><span class="k">${l.k.toUpperCase()}</span>${l.nm}<span class="s" id="ls${i}"></span>${l.hand?`<div class="bar"><i id="lbar${i}"></i></div>`:''}</button>`).join('')+`<div class="tech"><div id="tray">${[['toe','Z'],['heel','X'],['thook','C'],['drop','V'],['bike','B'],['kbar','N']].map(([t,k])=>`<button data-t="${t}">${TECH[t]}<small>${TH[t]}</small></button>`).join('')}</div><button id="techB">🦶 발 기술 ▴</button><button id="flagB"><i class="kk">F</i>플래그</button><button id="dynB" title="손 다이노/데드포인트"><i class="kk">G</i>다이노</button><button id="relB"><i class="kk">␣</i>놓기</button></div>`;
@@ -1266,6 +1279,7 @@ function setterInfo(){const rk=draft.env==='rock';document.querySelectorAll('#se
  document.querySelectorAll('#setter [data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c===setCol));
  document.querySelectorAll('#setter [data-role]').forEach(b=>{b.disabled=!d;b.classList.toggle('on',!!d&&b.dataset.role===r)});
  document.querySelectorAll('#setter [data-env]').forEach(b=>b.classList.toggle('on',b.dataset.env===(draft.env||'gym')));$('sUD').style.display=draft.env==='lead'?'':'none';$('sUndo').disabled=!HIST.length;$('sSm').disabled=$('sBg').disabled=!(d&&d.ty==='volume');
+ $('sSave').textContent=!wallDirty()&&draft.holds.length?'✓ 저장됨':'💾 벽 저장';
  const sl=$('sLib');sl.replaceChildren(...[{id:'',name:'— 저장된 루트 불러오기 —'},...LIB].map(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.id&&x.id===draft.id?'● '+x.name+' (편집 중)':x.name;return o}));sl.value='';
  const has=k=>draft.holds.some(x=>x.role===k),ok=(has('h2')||(has('lh')&&has('rh')))&&has('lf')&&has('rf')&&has('top');
  $('sInfo').textContent=`홀드 ${draft.holds.length}개 · ${d?'선택: '+CNM[d.col]+' '+TYPES[d.ty].nm+' ('+ROLE[d.role]+')':'선택 없음'} · ${ok?'테스트 가능':'시작 손·발과 TOP을 지정하세요'}`}
@@ -1298,21 +1312,24 @@ function testRoute(){const has=k=>draft.holds.some(x=>x.role===k);
  if(!((has('h2')||(has('lh')&&has('rh')))&&has('lf')&&has('rf')&&has('top')))return toast('시작 손·발 4곳과 TOP을 먼저 지정하세요');
  const prev=custom;custom=structuredClone(draft);layout='';reset(2);
  const err=solve(contacts(),P,20).err,lowY=draft.holds.some(x=>['lh','rh','h2','lf','rf'].includes(x.role)&&startLow(x,x.role));if(lowY){custom=prev;layout='';enterSetter();return toast('시작 홀드가 바닥(매트)에 너무 가까워 시작하자마자 추락합니다 — 시작 홀드를 더 높이 지정하세요')}if(P.y<(draft.env==='rock'?.12:.32)+.62){custom=prev;layout='';enterSetter();return toast('시작 자세에서 몸이 바닥에 닿습니다 — 시작 홀드를 더 높이 지정하세요')}if(err>.05){custom=prev;layout='';enterSetter();toast(`시작 자세가 불가능합니다 (${Math.round(err*100)}cm 부족) — 시작 홀드 간격을 줄이세요`)}
- else{const i=LIB.findIndex(x=>x.id===custom.id);if(i>=0)LIB[i]=custom;else{if(LIB.length>=12)return toast('루트는 12개까지 저장됩니다. 하나를 지운 뒤 다시 시도하세요');LIB.push(custom)}LS.set('crux.lib.v1',LIB);renderRoutes();toast('저장하고 테스트 플레이 시작: ★ '+custom.name)}}
+ else toast('테스트 플레이 시작: ★ '+custom.name)}
+// saving never needs a finished route: unfinished walls stay in the list and show up in time attack once playable
+const playable=d=>{const has=k=>d.holds.some(x=>x.role===k);return(has('h2')||(has('lh')&&has('rh')))&&has('lf')&&has('rf')&&has('top')};
+const wallKey=d=>JSON.stringify([d.name,d.env||'gym',d.holds]);
+const wallDirty=()=>{const o=LIB.find(x=>x.id===draft.id);return draft.holds.length>0&&(!o||wallKey(o)!==wallKey(draft))};
+function saveWall(){if(!draft.holds.length)return toast('홀드를 먼저 배치하세요');if(!draft.id)draft.id=Math.random().toString(36).slice(2,10);draft.name=($('rname').value.trim()||'내 루트').slice(0,24);$('rname').value=draft.name;
+ const o=structuredClone({...draft,alt:undefined});delete o.alt;const i=LIB.findIndex(x=>x.id===o.id);if(i>=0)LIB[i]=o;else{if(LIB.length>=30)return toast('벽은 30개까지 저장됩니다. 하나를 지운 뒤 다시 시도하세요');LIB.push(o)}
+ LS.set('crux.lib.v1',LIB);LS.set('crux.draft.v1',draft);if(playable(o))custom=o;renderRoutes();setterInfo();toast((i>=0?'다시 저장했습니다: ':'저장했습니다: ')+o.name+(playable(o)?' · 타임어택에서 플레이할 수 있어요':' · 시작 손·발과 TOP을 정하면 플레이할 수 있어요'),2800)}
 let delArm=0;
-$('setter').innerHTML=`<div class="sh">홀드 종류</div><div class="row">${Object.keys(TYPES).map(k=>`<button data-ty="${k}">${TYPES[k].nm}</button>`).join('')}</div>
+$('setter').innerHTML=`<label class="sh" for="rname">벽 이름</label><input id="rname" maxlength="24"><div class="row"><button id="sSave" class="on">💾 벽 저장</button><button id="sTest">▶ 테스트 플레이</button></div><div class="sh">홀드 종류</div><div class="row">${Object.keys(TYPES).map(k=>`<button data-ty="${k}">${TYPES[k].nm}</button>`).join('')}</div>
 <div class="sh">문제 색 (모든 홀드 동일)</div><div class="row">${Object.keys(COL).filter(k=>CNM[k]).map(k=>`<button data-c="${k}" title="${CNM[k]}" aria-label="${CNM[k]}" class="sw" style="background:#${COL[k].toString(16).padStart(6,'0')}"></button>`).join('')}</div>
 <div class="sh">선택한 홀드 역할</div><div class="row">${Object.keys(ROLE).filter(k=>k).map(k=>`<button data-role="${k}">${ROLE[k]}</button>`).join('')}</div>
 <div class="sh">벽 환경</div><div class="row"><button data-env="gym">🏢 실내 짐</button><button data-env="rock">⛰ 자연 암벽</button><button data-env="lead">🪢 리드 벽</button></div><div class="row" id="sUD"><button id="sUp">▲ 위로 1.5m</button><button id="sDn">▼ 아래로 1.5m</button></div>
 <div class="row"><button id="sRot">E 회전</button><button id="sDel">Del 삭제</button><button id="sUndo">↶ 되돌리기</button></div>
 <div class="row"><button id="sSm">볼륨 작게 −</button><button id="sBg">볼륨 크게 ＋</button></div>
-<select id="sLib" aria-label="저장된 루트"></select><div class="row"><button id="sNew">＋ 새 루트</button><button id="sRm">저장 목록에서 삭제</button></div>
-<label class="sh" for="rname">루트 이름</label><input id="rname" maxlength="24">
-<div class="row"><button id="sTest" class="on">▶ 테스트 플레이</button></div>
-<div class="row"><button id="sExp">코드 복사</button><button id="sImp">코드 불러오기</button></div>
-<textarea id="sio" rows="2" placeholder="루트 코드를 붙여넣고 '코드 불러오기'"></textarea>
+<div class="sh">저장한 벽</div><select id="sLib" aria-label="저장된 루트"></select><div class="row"><button id="sNew">＋ 새 루트</button><button id="sRm">저장 목록에서 삭제</button></div>
 <div class="row"><button id="sClr">벽 비우기</button><button id="sDef">기본 벽 가져오기</button></div><div class="row"><button id="sExit" class="on">세터 종료</button></div>
-<div class="sub" id="sInfo"></div><div class="sub">빈 벽 클릭 = 배치 · 선택한 홀드 끌기 = 이동 · Ctrl+Z 되돌리기 · W A S D 화면 이동 · 테스트하면 목록에 저장(최대 12개)</div>`;
+<div class="sub" id="sInfo"></div><div class="sub">빈 벽 클릭 = 배치 · 선택한 홀드 끌기 = 이동 · Ctrl+Z 되돌리기 · W A S D 화면 이동 · 💾 벽 저장으로 보관(최대 30개)</div>`;
 document.querySelectorAll('#setter [data-ty]').forEach(b=>b.onclick=()=>{setTy=b.dataset.ty;let d=draft.holds[stSel];if(d&&d.ty==='volume'&&setTy!=='volume'){stSel=null;d=null;toast('볼륨 위를 눌러 홀드를 올려 보세요')}if(d){d.ty=setTy;commit()}else{commit(false)}});
 document.querySelectorAll('#setter [data-c]').forEach(b=>b.onclick=()=>{setCol=b.dataset.c;draft.holds.forEach(d=>d.col=setCol);commit()});
 document.querySelectorAll('#setter [data-role]').forEach(b=>b.onclick=()=>setRole(b.dataset.role));
@@ -1322,11 +1339,10 @@ $('sUndo').onclick=undo;
 const volSz=k=>{const d=draft.holds[stSel];if(!d||d.ty!=='volume')return toast('볼륨을 먼저 선택하세요');d.sc=Math.round(THREE.MathUtils.clamp((d.sc||1)+k,.6,1.8)*10)/10;commit();toast('볼륨 크기 ×'+d.sc)};$('sSm').onclick=()=>volSz(-.2);$('sBg').onclick=()=>volSz(.2);$('sNew').onclick=()=>{draft={id:Math.random().toString(36).slice(2,10),env:draft.env,name:'새 루트',holds:[]};stSel=null;$('rname').value=draft.name;commit();toast('새 루트를 시작합니다')};
 $('sLib').onchange=e=>{const o=LIB.find(x=>x.id===e.target.value);if(!o)return;draft=structuredClone(o);stSel=null;$('rname').value=draft.name;commit();toast('불러옴: '+o.name)};
 $('sRm').onclick=()=>{const i=LIB.findIndex(x=>x.id===draft.id);if(i<0)return toast('아직 목록에 저장되지 않은 루트입니다');if(Date.now()-delArm>2500){delArm=Date.now();return toast('한 번 더 누르면 목록에서 삭제합니다')}
- LIB.splice(i,1);LS.set('crux.lib.v1',LIB);if(custom&&custom.id===draft.id)custom=LIB[0]||null;renderRoutes();setterInfo();toast('목록에서 삭제했습니다 (편집 중인 내용은 남아 있음)')};
+ LIB.splice(i,1);LS.set('crux.lib.v1',LIB);if(custom&&custom.id===draft.id)custom=LIB.find(playable)||null;renderRoutes();setterInfo();toast('목록에서 삭제했습니다 (편집 중인 내용은 남아 있음)')};
 $('sRot').onclick=rotHold;$('sDel').onclick=delHold;$('sTest').onclick=testRoute;$('sExit').onclick=exitSetter;$('setB').onclick=enterSetter;
-$('rname').oninput=e=>{draft.name=e.target.value.slice(0,24);LS.set('crux.draft.v1',draft)};
-$('sExp').onclick=()=>{const t=JSON.stringify({...draft,alt:undefined});$('sio').value=t;try{navigator.clipboard.writeText(t).then(()=>toast('루트 코드를 복사했습니다'),()=>toast('아래 칸의 코드를 직접 복사하세요'))}catch(e){toast('아래 칸의 코드를 직접 복사하세요')}};
-$('sImp').onclick=()=>{let o=null;try{o=sanitize(JSON.parse($('sio').value))}catch(e){}if(!o)return toast('루트 코드를 읽을 수 없습니다');if(LIB.some(x=>x.id===o.id))o.id=Math.random().toString(36).slice(2,10);draft=o;stSel=null;$('rname').value=draft.name;commit();toast(`불러옴: ${draft.name} (홀드 ${draft.holds.length}개)`)};
+$('rname').oninput=e=>{draft.name=e.target.value.slice(0,24);LS.set('crux.draft.v1',draft);$('sSave').textContent=wallDirty()?'💾 벽 저장':'✓ 저장됨'};
+$('sSave').onclick=()=>saveWall();
 $('sClr').onclick=()=>{draft.holds=[];stSel=null;commit()};
 $('sDef').onclick=()=>{draft.holds=structuredClone(defaultData);stSel=null;commit();toast('기본 벽의 홀드를 가져왔습니다 (역할은 비어 있음)')};
 
@@ -1454,7 +1470,7 @@ function dailyProblem(){const k=todayKey(),id='d'+k;if(PROBS[id])return PROBS[id
 const starSum=s=>s.reduce((a,b)=>a+b,0),starTotal=()=>Object.values(CP).reduce((a,c)=>a+starSum(c.s),0);
 const isCamp=()=>route===2&&!!camp&&custom===camp.data;
 const ATT=LS.get('crux.att.v1')||{};function campAttempt(){if(!isCamp()||camp.data.daily)return;ATT[camp.id]=(ATT[camp.id]||0)+1;LS.set('crux.att.v1',ATT)}
-function retry(){if(RL)RL.t+=tNow;if(state==='set'||state==='char')return;if(isCamp())campAttempt();reset()}
+function retry(){if(state==='set'||state==='char')return;if(RL)return relay(RL.k);if(isCamp())campAttempt();reset()}
 function campStart(data){taMode=false;RL=null;hideTitle();custom=data;layout='';const pp=ALLP.find(x=>x.id===data.id);camp={id:data.id,data,falls:0,wasOpen:pp?STGP[pp.i].every(q=>CP[q.id]):null};closeCamp();reset(2);campAttempt();campNavUI();if(!data.daily)showLearn(data)}
 const probOpen=p=>p&&starTotal()>=STG[p.i].need;
 function campNavUI(){const on=isCamp()&&!camp.data.daily;document.body.classList.toggle('incamp',on);if(!on)return;const i=ALLP.findIndex(p=>p.id===camp.id);$('cpPv').disabled=i<=0;$('cpNx').disabled=!probOpen(ALLP[i+1])}
