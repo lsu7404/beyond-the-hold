@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<link rel="preload" as="image" href="key-land.webp">
+<link rel="preload" as="image" href="hero.webp">
 <meta name="theme-color" content="#1b1220">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.json">
@@ -12,7 +12,7 @@
 <meta name="claude:search" content="CRUX : Beyond the Hold는 브라우저에서 플레이하는 3D 실내 볼더링 시뮬레이션 게임입니다. 수직벽과 30도 오버행에서 손발을 하나씩 골라 홀드로 옮기고, 힐훅·토훅·드롭니·플래깅과 타이밍 게이지 다이노로 완등에 도전합니다. 루트 세터 모드에서 홀드를 직접 배치해 나만의 루트를 만들 수 있는 클라이밍 게임입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5.0">
+<link rel="stylesheet" href="style.css?v=5.1">
 </head>
 <body>
 <script>window.__rot=function(){var t=matchMedia("(pointer:coarse)").matches||Math.min(innerWidth,innerHeight)<520,r=t&&innerHeight>innerWidth,d=document.documentElement;d.classList.toggle("rot",r);d.style.setProperty("--rw",innerHeight+"px");d.style.setProperty("--rh",innerWidth+"px");window.ROT=r;return r};__rot();addEventListener("resize",__rot)</script>
@@ -32,7 +32,20 @@ document.querySelectorAll(".kfx").forEach(function(e){e.innerHTML=h})})()}catch(
 <div id="stat" class="card">시간 <span id="tm">0.0</span>s · 무브 <span id="mv">0</span> · 최고 <span id="best">—</span><div id="tgm"></div>안정성 <span id="stb">100</span>%<div class="bar"><i id="stbar"></i></div><span id="wall" style="color:var(--dim)"></span></div>
 <div id="hint" class="card"><b>Q W A S</b> 손발 선택 · <b>Z X C V B N</b> 발 기술 · <b>F</b> 플래깅 · <b>먼 홀드 클릭</b> 다이노 · <b>클릭</b> 홀드로 이동 · <b>손발 끝 드래그</b> 홀드에 놓기 · <b>Space</b> 놓기 · <b>드래그</b> 카메라 회전 · <b>휠</b> 줌 · <b>R</b> 재시작 · <b>✎</b> 루트 세터<br>목표: 양손을 TOP 홀드(흰 테두리)에 매칭</div>
 <div id="dyn" class="card" style="display:none;left:50%;bottom:78px;transform:translateX(-50%);width:min(340px,calc(calc(100*var(--vw)) - 20px))"><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><div id="dynT" style="font-size:12px;flex:1"></div><button id="dynX" style="min-height:32px;padding:3px 10px">취소</button></div><div style="position:relative;height:16px;background:#3a3f48;border-radius:8px;overflow:hidden"><div id="dynZ" style="position:absolute;top:0;bottom:0;background:var(--ok);opacity:.8"></div><div id="dynN" style="position:absolute;top:-2px;bottom:-2px;width:4px;margin-left:-2px;background:#fff"></div></div></div>
-<div id="title"><div class="tbox"><div class="t1">CRUX</div><div class="t2">BEYOND THE HOLD</div><div id="mseg"><button data-m="career">🏆 커리어</button><button data-m="free">🎨 자유</button></div><button id="tCamp" class="on"><span>🏔 캠페인</span> <small id="tStar"></small></button><div class="tduo"><button id="tDaily">📅 오늘의 문제</button><button id="tTA">⏱ 타임어택</button></div><div class="trow"><button id="tChar">☺ 캐릭터</button><button id="tSet">✎ 세터</button><button id="tCfg">⚙ 설정</button></div><div class="tw" id="tWho"></div></div><button id="tTut" class="lg">📘 튜토리얼</button></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="i-mt"><path d="M2 20 9.2 6.5l3.3 5.6L15 8.4 22 20z" fill="currentColor"/><path d="m7.4 9.9 1.8 1.5 1.7-1.6-1.7-3.3z" fill="#fff" opacity=".9"/></g><g id="i-cal" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 2.8v4M16 2.8v4M9 15.2l2 2 4-4"/></g><g id="i-tm" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4.2l2.6 1.6M9.5 2.8h5M18.4 6.2l1.4 1.4"/></g><g id="i-gym" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7v10M17 7v10M3.6 9.5v5M20.4 9.5v5M7 12h10"/></g><g id="i-me" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-4 3.7-6 7.5-6s6.7 2 7.5 6"/></g><g id="i-set" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 20 1-4.5L16.5 4 20 7.5 8.500 19zM14 6.500l3.500 3.500"/></g><g id="i-cfg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17.500 7H20M4 17h2.500M11 17h9"/><circle cx="15.200" cy="7" r="2.300"/><circle cx="8.800" cy="17" r="2.300"/></g><g id="i-book" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 6.500C10 5 7 4.500 3.500 4.800v13.500c3.500-.3 6.500.2 8.500 1.700 2-1.500 5-2 8.500-1.700V4.800C17 4.500 14 5 12 6.500zM12 6.500V20"/></g><g id="i-lock" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><rect x="5" y="10.500" width="14" height="10" rx="2.500" fill="currentColor"/><path d="M8 10.500V7.500a4 4 0 0 1 8 0v3"/></g><g id="i-gift" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11h16v9.500H4zM3 7.500h18V11H3zM12 7.500v13M12 7.500C9 7.500 7 6 7.500 4.300 8 2.600 11 3 12 7.500c1-4.500 4-4.900 4.500-3.200C17 6 15 7.500 12 7.500z"/></g></defs></svg>
+<div id="title"><div class="tbox"><div class="t1">CRUX</div><div class="t2">BEYOND THE HOLD</div>
+<div id="mseg"><button data-m="career">커리어</button><button data-m="free">자유</button></div>
+<button id="tCamp"><svg class="ic" viewBox="0 0 24 24"><use href="#i-mt"/></svg><span class="cl"><b class="lb">캠페인</b><small id="tNx"></small></span><small id="tStar"></small><u><s id="tBar"></s></u></button>
+<div class="tduo"><button id="tDaily"><svg class="ic" viewBox="0 0 24 24"><use href="#i-cal"/></svg><b class="lb">오늘의 문제</b></button><button id="tTA"><svg class="ic" viewBox="0 0 24 24"><use href="#i-tm"/></svg><b class="lb">타임어택</b></button></div>
+<div class="trow"><button id="tTrn"><svg class="ic" viewBox="0 0 24 24"><use href="#i-gym"/></svg><b class="lb">훈련장</b></button><button id="tChar"><svg class="ic" viewBox="0 0 24 24"><use href="#i-me"/></svg><b class="lb">캐릭터</b></button><button id="tSet"><svg class="ic" viewBox="0 0 24 24"><use href="#i-set"/></svg><b class="lb">세터</b></button></div></div>
+<div class="ttop"><button id="tTut"><svg class="ic" viewBox="0 0 24 24"><use href="#i-book"/></svg><b class="lb">튜토리얼</b></button><button id="tCfg" aria-label="설정"><svg class="ic" viewBox="0 0 24 24"><use href="#i-cfg"/></svg></button></div>
+<button id="pcard"><span class="lvr" data-nt><small>LV</small><b id="pcL"></b></span><span class="pcb"><b id="tWho" data-nt></b><small id="pcS" data-nt></small><u><s id="pcB"></s></u><em id="pcN" data-nt></em></span><svg class="ic" viewBox="0 0 24 24"><use href="#i-gift"/></svg></button><div class="tw" id="tFree"></div></div>
+<div id="trn"><div class="tp"><div class="tph"><h2><svg class="ic" viewBox="0 0 24 24"><use href="#i-gym"/></svg><span>훈련장</span></h2><button id="tgX">나가기 ✕</button></div>
+<div id="tgM"><div id="tgL"></div><p class="sub">능력치마다 하루 3번까지 효과가 100%예요. 등반으로도 조금씩 자랍니다.</p></div>
+<div id="tgG"><div class="tgh"><b id="tgT"></b><span id="tgH"></span><button id="tgQ">그만하기</button></div><u class="tb"><s id="tgB"></s></u><div id="tgV"></div><div class="tgs"><small>점수</small> <b id="tgS" data-nt></b></div></div>
+<div id="tgR"><div id="trG" data-nt></div><div id="trN" data-nt></div><u><s id="trB"></s></u><div id="trL" data-nt></div><p id="trP" data-nt></p><div class="row"><button id="trX">다른 훈련</button><button id="trA" class="on">한 번 더</button></div></div></div><div id="tgJ" data-nt></div></div>
+<div id="rwd"><div class="card"><div class="rwh"><b id="rwH" data-nt></b><span><b id="rwS" data-nt></b><small id="rwP" data-nt></small></span><button id="rwX">닫기 ✕</button></div><div id="rwL"></div></div></div>
+<div id="rwp"><div class="card"><small>새 보상</small><i id="rpI"></i><h2 id="rpT" data-nt></h2><div class="row"><button id="rpN">나중에</button><button id="rpW" class="on">바로 입기</button></div></div></div>
 <div id="pm"><div class="pmb"><div class="pmh"><small>PAUSE</small><h2 id="pmT"></h2></div><div class="pml"><button id="pmGo" class="on">▶ 계속하기</button><button id="pmR">↻ 다시 시도</button><button id="pmL">☷ 문제 목록</button><button id="pmS">⚙ 설정</button><button id="pmH">🏠 홈으로</button></div><div class="pmr" id="pmRk"></div></div></div>
 <div id="cfg"><div class="card"><div class="cfh"><h2>⚙ 설정</h2><button id="cfX">닫기 ✕</button></div>
 <div class="cfg2"><section><h3>소리</h3><label class="vol"><span>🎵 배경음악</span><b id="vmN"></b><input type="range" id="vmR" min="0" max="100" step="5"></label><label class="vol"><span>🔊 효과음</span><b id="vsN"></b><input type="range" id="vsR" min="0" max="100" step="5"></label><div class="tg"><span>📳 진동</span><button id="vibB"></button></div></section>
@@ -47,9 +60,9 @@ document.querySelectorAll(".kfx").forEach(function(e){e.innerHTML=h})})()}catch(
 <div id="crN"><div class="card"><h2>🏆 커리어 모드가 열렸어요</h2><p id="crNt"></p><div id="crNb" class="cbs"></div><div class="sub">등반에서 쓴 동작만큼 능력치가 자랍니다. 마음대로 설정하던 캐릭터는 홈의 🎨 자유 모드에서 그대로 쓸 수 있어요.</div><button id="crNo" class="on">시작하기</button></div></div><div id="hover"></div>
 <div id="ov"><div class="card"><h2 id="ovT"></h2><p id="ovP"></p><button id="ovB">다시 시작 (R)</button> <button id="ovH">🏠 홈</button> <button id="ovC" style="display:none">🏔 캠페인</button></div></div>
 <canvas id="c"></canvas>
-<script src="body.js?v=5.0"></script>
-<script src="env.js?v=5.0"></script>
-<script type="module" src="game.js?v=5.0"></script>
+<script src="body.js?v=5.1"></script>
+<script src="env.js?v=5.1"></script>
+<script type="module" src="game.js?v=5.1"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>{const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(r=>{setInterval(()=>r.update().catch(()=>{}),20*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});
 navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||document.getElementById('upd'))return;let en=false;try{en=(localStorage.getItem('crux.lang')||navigator.language||'ko').toLowerCase().indexOf('ko')!==0}catch(e){}
 const b=document.createElement('div');b.id='upd';b.innerHTML=(en?'🆕 A new version is ready':'🆕 새 버전이 있어요')+' <button>'+(en?'Reload':'새로고침')+'</button>';
