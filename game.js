@@ -1,10 +1,10 @@
-// CRUX : Beyond the Hold 3.9 — game code
+// CRUX : Beyond the Hold 4.0 — game code
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {EN_D,EN_EX,EN_RX} from './i18n.js?v=3.9';
+import {EN_D,EN_EX,EN_RX} from './i18n.js?v=4.0';
 {
 
 const TOUCH=matchMedia('(pointer:coarse)').matches||Math.min(window.innerWidth,window.innerHeight)<520;if(TOUCH)document.body.classList.add('touch');
-const VER='V3.9';const $=i=>document.getElementById(i);
+const VER='V4.0';const $=i=>document.getElementById(i);
 const VW=()=>window.ROT?window.innerHeight:window.innerWidth,VH=()=>window.ROT?window.innerWidth:window.innerHeight,ex=e=>window.ROT?e.clientY:e.clientX,ey=e=>window.ROT?window.innerWidth-e.clientX:e.clientY;
 addEventListener('pointerup',()=>{try{const o=screen.orientation;if(TOUCH&&o&&o.lock&&(document.fullscreenElement||matchMedia('(display-mode:fullscreen),(display-mode:standalone)').matches))o.lock('landscape').catch(()=>{})}catch(e){}},{once:true});
 
@@ -184,7 +184,7 @@ function ghTick(){const k=ghKey();if(!k||!['play','flight','swing','charge','sen
  const n=ghA.a.length/45,f=Math.min(n-1.001,t*FP),i=Math.max(0,Math.floor(f)),w=f-i,fr=[];for(let q=0;q<45;q++)fr.push((ghA.a[i*45+q]*(1-w)+ghA.a[Math.min(n-1,i+1)*45+q]*w)/1000);ghShow(fr);GHS[0].material.opacity=route===8?.45:.26}
 function ghSave(t){const k=ghKey();if(!k||!ghRec||ghRec.fr.length<2)return;const o=LS.get(k);if(o&&o.t<=t){ghRec=null;return}try{LS.set(k,{t,d:ghPack(ghRec.fr)})}catch(e){}ghK=null;ghRec=null}
 function spTimer(t){if(!SPT.c)return;const v=Math.floor(t*100);if(v===SPT.v)return;SPT.v=v;const q=SPT.c.getContext('2d');q.fillStyle='#120404';q.fillRect(0,0,512,96);q.fillStyle='#ff2a1a';q.shadowColor='#ff2a1a';q.shadowBlur=12;q.font='bold 70px monospace';q.textAlign='center';q.textBaseline='middle';
- const tx=(t).toFixed(2).padStart(5,'0');q.fillText(tx,128,52);q.fillText(SPT.b||'--.--',384,52);q.shadowBlur=0;SPT.m.material.map.needsUpdate=true}
+ const tx=(t).toFixed(2).padStart(5,'0');q.fillText(SPT.b||'--.--',128,52);q.fillText(tx,384,52);q.shadowBlur=0;SPT.m.material.map.needsUpdate=true}
 function mkTall(pn){const g=new THREE.Group(),zt=wallPt(pn,0,pn.h).z;
  const SP=pn.id===2,WW=SP?6.7:4.5,WX=SP?-1.6:0,tex=plyTex(SP?'#eef0f3':'#dbe2ec','#5a5f68',SP?.14:.26);tex.repeat.set(WW/1.5,(pn.h+.2)/1.5);
  const m=new THREE.Mesh(new THREE.PlaneGeometry(WW,pn.h+.2),paneMat(tex));m.applyMatrix4(basis(V(1,0,0),pn.u,pn.n));m.position.copy(wallPt(pn,WX,pn.h/2+.1));m.userData.pn=pn;TALLW[pn.id]=m;m.receiveShadow=true;g.add(m);
@@ -194,10 +194,10 @@ function mkTall(pn){const g=new THREE.Group(),zt=wallPt(pn,0,pn.h).z;
  if(pn.id===2){const bl=new THREE.MeshStandardMaterial({color:0x1f9be0,roughness:.6});for(const x of[-1.65]){const st=new THREE.Mesh(new THREE.BoxGeometry(.3,pn.h,.012),bl);st.applyMatrix4(basis(V(1,0,0),pn.u,pn.n));st.position.copy(wallPt(pn,x,pn.h/2)).addScaledVector(pn.n,.006);g.add(st)}
   const sign=(t,x)=>{const c=document.createElement('canvas');c.width=c.height=64;const q=c.getContext('2d');q.fillStyle='#fff';q.fillRect(0,0,64,64);q.strokeStyle='#333';q.lineWidth=3;q.strokeRect(2,2,60,60);q.fillStyle='#222';q.font='bold 44px sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText(t,32,35);
    const p=new THREE.Mesh(new THREE.PlaneGeometry(.32,.32),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));p.applyMatrix4(basis(V(1,0,0),pn.u,pn.n));p.position.copy(wallPt(pn,x,1.45)).addScaledVector(pn.n,.01);g.add(p)};sign('A',-4.4);sign('B',-1.25);
-  const tc=document.createElement('canvas');tc.width=512;tc.height=96;const tm=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.45),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(tc)}));tm.applyMatrix4(basis(V(1,0,0),pn.u,pn.n));tm.position.copy(wallPt(pn,-1.65,pn.h-.05)).addScaledVector(pn.n,.03);g.add(tm);SPT.c=tc;SPT.m=tm;SPT.v=-1;spTimer(0);
+  const tc=document.createElement('canvas');tc.width=512;tc.height=96;const tm=new THREE.Mesh(new THREE.PlaneGeometry(3.3,.62),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(tc)}));tm.applyMatrix4(basis(V(1,0,0),pn.u,pn.n));tm.position.copy(wallPt(pn,-1.65,pn.h+.12)).addScaledVector(pn.n,.06);g.add(tm);SPT.c=tc;SPT.m=tm;SPT.v=-1;spTimer(0);
   for(let k=1;k<=10;k++){const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d');x.fillStyle='#1f5fbf';x.fillRect(0,0,64,64);x.fillStyle='#fff';x.font='bold 40px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(k,32,34);
    const lb=new THREE.Mesh(new THREE.PlaneGeometry(.16,.16),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));lb.applyMatrix4(basis(V(1,0,0),pn.u,pn.n));lb.position.copy(wallPt(pn,-1.65,.2+1.5*(k-1)+.75)).addScaledVector(pn.n,.008);g.add(lb)}}
- const bm=new THREE.Mesh(new THREE.BoxGeometry(4.9,.3,.5),dk);bm.position.set(0,pn.h+.1,zt);g.add(bm);occ(bm,g);
+ const bm=new THREE.Mesh(new THREE.BoxGeometry(SP?6.8:4.9,.3,.5),dk);bm.position.set(SP?WX:0,pn.h+(SP?.62:.1),zt-(SP?.12:0));g.add(bm);occ(bm,g);
  for(let y=3;y<pn.h&&!SP;y+=3){const mk=new THREE.Mesh(new THREE.BoxGeometry(.5,.03,.01),new THREE.MeshBasicMaterial({color:0xffffff}));mk.position.copy(wallPt(pn,-2.1,y)).addScaledVector(pn.n,.004);mk.applyMatrix4(new THREE.Matrix4());g.add(mk)}
  scene.add(g);TALLG[pn.id]=g;return g}
 
@@ -459,7 +459,7 @@ var LSINIT=1;const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}cat
 function sanitize(o){if(!o||!Array.isArray(o.holds))return null;const id=/^[a-z0-9]{1,12}$/.test(o.id)?o.id:Math.random().toString(36).slice(2,10);
  const LD=o.env==='lead',holds=o.holds.slice(0,150).filter(d=>d&&(LD?d.p===3:(d.p===0||d.p===1))&&TYPES[d.ty]&&COL[d.col]&&isFinite(d.s)&&isFinite(d.t)).map(d=>{const pn=PAN[d.p];
   return{p:d.p,s:THREE.MathUtils.clamp(+d.s,pn.x0+.1,pn.x0+4.4),t:THREE.MathUtils.clamp(+d.t,.25,pn.h-.15),ty:d.ty,col:d.col,rot:isFinite(d.rot)?+d.rot:0,sd:(Math.abs(d.sd|0)||1),sc:d.ty==='volume'&&isFinite(d.sc)?THREE.MathUtils.clamp(+d.sc,.6,1.8):1,z:isFinite(d.z)?THREE.MathUtils.clamp(+d.z,0,.6):0,role:SLOT[d.role]||d.role==='top'?d.role:''}});
- return{id,env:o.env==='rock'||o.env==='lead'?o.env:'gym',name:String(o.name||'내 루트').slice(0,24),holds}}
+ return{id,env:o.env==='rock'||o.env==='lead'?o.env:'gym',name:String(o.name||'내 루트').slice(0,24),holds,...(o.by?{by:String(o.by).slice(0,16),bt:isFinite(o.bt)?Math.max(0,+o.bt):0}:{})}}
 let LIB=(LS.get('crux.lib.v1')||[]).map(sanitize).filter(Boolean).slice(0,30);
 if(!LIB.length){const o=sanitize(LS.get('crux.custom.v1'));if(o)LIB.push(o)}
 const plOK=d=>{const has=k=>d.holds.some(x=>x.role===k);return(has('h2')||(has('lh')&&has('rh')))&&has('lf')&&has('rf')&&has('top')};
@@ -1213,7 +1213,7 @@ cv.addEventListener('pointermove',e=>{
 cv.addEventListener('pointerup',e=>{ptEnd(e);if(down&&down.limb!=null&&down.drag){dragLine.visible=false;const h=pick(e);setHover(null);if(state==='play'){sel=down.limb;if(h)clickHold(h,e.shiftKey,true);else release()}down=null;return}dragLine.visible=false;if(down&&down.mv&&down.drag){if(down.to){Object.assign(draft.holds[stSel],down.to,{z:0});commit()}else commit(false);down=null;return}if(down&&!down.drag&&state!=='char'){if(state==='set'){if(down.b===0)setterClick(e)}else if(state==='swing'){swingHit()}else if(state==='charge'){if(down.b!==0)cancelDyn();else if(tut.on&&route===7)launch();else{const h=pick(e);h===dyn.h?cancelDyn():h?setCoord(h):launch()}}else if(down.b===0){const h=pick(e);if(h&&e.pointerType!=='mouse'){setHover(h,e);clearTimeout(setHover.t);setHover.t=setTimeout(()=>$('hover').style.display='none',1800)}if(h)clickHold(h,e.shiftKey)}}down=null});
 function cancelDyn(){if(state==='charge'){if(dyn.h2)dyn.h2.mesh.material.emissive.setHex(0);state='play';dyn=null;$('dyn').style.display='none';toast('취소')}}
 cv.addEventListener('wheel',e=>{e.preventDefault();camS.dist=THREE.MathUtils.clamp(camS.dist*(1+e.deltaY*.001),1.4,TALLP?13:9)},{passive:false});
-addEventListener('keydown',e=>{if(e.key==='Escape'){if($('cfg').style.display==='flex')closeCfg();else if(paused&&$('pm').style.display==='flex')pause(false);else if(state!=='set'&&state!=='char')pause(true);return}if(paused)return;const k=e.key.toLowerCase(),i=L.findIndex(l=>l.k===k);
+addEventListener('keydown',e=>{if(e.key==='Escape'){if($('shr').style.display==='flex')$('shr').style.display='none';else if($('inv').style.display==='flex')invClose();else if($('cc').style.display==='flex')ccCancel();else if($('cfg').style.display==='flex')closeCfg();else if(paused&&$('pm').style.display==='flex')pause(false);else if(state!=='set'&&state!=='char')pause(true);return}if(paused)return;const k=e.key.toLowerCase(),i=L.findIndex(l=>l.k===k);
  if(e.target.matches?.('input,textarea'))return;
  if(state==='char')return;
  if(state==='set'){const T=camS.setT;if(k==='z'&&(e.ctrlKey||e.metaKey)){e.preventDefault();undo()}else if(k==='delete'||k==='backspace'){e.preventDefault();delHold()}else if(k==='e')rotHold();
@@ -1240,7 +1240,7 @@ function renderRoutes(){document.querySelectorAll('#taTabs button').forEach(b=>b
   RT.innerHTML='<div class="sub">🔥 릴레이 — 세 문제를 쉬지 않고 이어서 완등! 떨어지면 그 문제부터 다시 하고, 시간은 계속 흐릅니다.</div>'+RLY.map((r,k)=>{const g=r[2].reduce((a,i)=>a+goldOf(TL[i]),0);return card(`data-rl="${k}"`,r[0],r[1],'',best('rl'+k),g,RL&&RL.k===k)}).join('')
    +'<div class="sub">🏢 실내 — 내 최고 기록은 고스트로 함께 오릅니다</div>'+[0,1].map(i=>card(...fix(i))).join('')+TL.map((d,i)=>d.env==='rock'?'':card(...gt(d,i))).join('')
    +'<div class="sub">⛰ 자연 암벽</div>'+[3,4,5,6].map(i=>card(...fix(i))).join('')+TL.map((d,i)=>d.env==='rock'?card(...gt(d,i)):'').join('')
-   +(LIB.some(plOK)?'<div class="sub">★ 내가 만든 루트</div>'+LIB.map((d,ci)=>!plOK(d)?'':card(`data-r="2" data-c="${ci}" data-g=""`,esc(d.name),d.env==='rock'?'자연 암벽':'실내','',best(rkOf(2,d)),goldOf(d),route===2&&custom===d&&!RL)).join(''):'')}
+   +(LIB.some(plOK)?'<div class="sub">★ 내가 만든 루트</div>'+LIB.map((d,ci)=>!plOK(d)?'':card(`data-r="2" data-c="${ci}" data-g=""`,esc(d.name),d.by&&d.by!==CH.name?'🔗 <span data-nt>'+esc(d.by)+'</span>'+(d.bt?' · '+d.bt.toFixed(1)+'s':''):d.env==='rock'?'자연 암벽':d.env==='lead'?'리드 벽':'실내','',best(rkOf(2,d)),goldOf(d),route===2&&custom===d&&!RL)).join(''):'')}
  RT.querySelectorAll('button').forEach(b=>b.onclick=()=>{closeTA();hideTitle();taMode=true;RL=null;if(b.dataset.rl)return relay(+b.dataset.rl);if(b.dataset.t){custom=taList()[+b.dataset.t];layout='';reset(2);return}if(b.dataset.g){LEADG=+b.dataset.g;LS.set('crux.leadg.v1',LEADG)}if(b.dataset.c){custom=LIB[+b.dataset.c];layout=''}reset(+b.dataset.r)});if(typeof renderRank==='function')renderRank()}
 document.querySelectorAll('#taTabs button').forEach(b=>b.onclick=()=>{taTab=b.dataset.tab;renderRoutes()});
 $('limbs').innerHTML=L.map((l,i)=>`<button class="limb" id="lb${i}"><span class="k">${l.k.toUpperCase()}</span>${l.nm}<span class="s" id="ls${i}"></span>${l.hand?`<div class="bar"><i id="lbar${i}"></i></div>`:''}</button>`).join('')+`<div class="tech"><div id="tray">${[['toe','Z'],['heel','X'],['thook','C'],['drop','V'],['bike','B'],['kbar','N']].map(([t,k])=>`<button data-t="${t}">${TECH[t]}<small>${TH[t]}</small></button>`).join('')}</div><button id="techB">🦶 발 기술 ▴</button><button id="flagB"><i class="kk">F</i>플래그</button><button id="dynB" title="손 다이노/데드포인트"><i class="kk">G</i>다이노</button><button id="relB"><i class="kk">␣</i>놓기</button></div>`;
@@ -1347,7 +1347,7 @@ function saveWall(){if(!draft.holds.length)return toast('홀드를 먼저 배치
  const o=structuredClone({...draft,alt:undefined});delete o.alt;const i=LIB.findIndex(x=>x.id===o.id);if(i>=0)LIB[i]=o;else{if(LIB.length>=30)return toast('벽은 30개까지 저장됩니다. 하나를 지운 뒤 다시 시도하세요');LIB.push(o)}
  LS.set('crux.lib.v1',LIB);LS.set('crux.draft.v1',draft);if(playable(o))custom=o;renderRoutes();setterInfo();toast((i>=0?'다시 저장했습니다: ':'저장했습니다: ')+o.name+(playable(o)?' · 타임어택에서 플레이할 수 있어요':' · 시작 손·발과 TOP을 정하면 플레이할 수 있어요'),2800)}
 let delArm=0;
-$('setter').innerHTML=`<label class="sh" for="rname">벽 이름</label><input id="rname" maxlength="24"><div class="row"><button id="sSave" class="on">💾 벽 저장</button><button id="sTest">▶ 테스트 플레이</button></div><div class="sh">홀드 종류</div><div class="row">${Object.keys(TYPES).map(k=>`<button data-ty="${k}">${TYPES[k].nm}</button>`).join('')}</div>
+$('setter').innerHTML=`<label class="sh" for="rname">벽 이름</label><input id="rname" maxlength="24"><div class="row"><button id="sSave" class="on">💾 벽 저장</button><button id="sTest">▶ 테스트 플레이</button></div><div class="row"><button id="sShare">🔗 링크로 공유</button></div><div class="sh">홀드 종류</div><div class="row">${Object.keys(TYPES).map(k=>`<button data-ty="${k}">${TYPES[k].nm}</button>`).join('')}</div>
 <div class="sh">문제 색 (모든 홀드 동일)</div><div class="row">${Object.keys(COL).filter(k=>CNM[k]).map(k=>`<button data-c="${k}" title="${CNM[k]}" aria-label="${CNM[k]}" class="sw" style="background:#${COL[k].toString(16).padStart(6,'0')}"></button>`).join('')}</div>
 <div class="sh">선택한 홀드 역할</div><div class="row">${Object.keys(ROLE).filter(k=>k).map(k=>`<button data-role="${k}">${ROLE[k]}</button>`).join('')}</div>
 <div class="sh">벽 환경</div><div class="row"><button data-env="gym">🏢 실내 짐</button><button data-env="rock">⛰ 자연 암벽</button><button data-env="lead">🪢 리드 벽</button></div><div class="row" id="sUD"><button id="sUp">▲ 위로 1.5m</button><button id="sDn">▼ 아래로 1.5m</button></div>
@@ -1368,7 +1368,7 @@ $('sRm').onclick=()=>{const i=LIB.findIndex(x=>x.id===draft.id);if(i<0)return to
  LIB.splice(i,1);LS.set('crux.lib.v1',LIB);if(custom&&custom.id===draft.id)custom=LIB.find(playable)||null;renderRoutes();setterInfo();toast('목록에서 삭제했습니다 (편집 중인 내용은 남아 있음)')};
 $('sRot').onclick=rotHold;$('sDel').onclick=delHold;$('sTest').onclick=testRoute;$('sExit').onclick=exitSetter;$('setB').onclick=enterSetter;
 $('rname').oninput=e=>{draft.name=e.target.value.slice(0,24);LS.set('crux.draft.v1',draft);$('sSave').textContent=wallDirty()?'💾 벽 저장':'✓ 저장됨'};
-$('sSave').onclick=()=>saveWall();
+$('sSave').onclick=()=>saveWall();$('sShare').onclick=()=>{draft.name=($('rname').value.trim()||'내 루트').slice(0,24);if(draft.holds.some(x=>['lh','rh','h2','lf','rf'].includes(x.role)&&startLow(x,x.role)))return toast('시작 홀드가 바닥(매트)에 너무 가까워 시작하자마자 추락합니다 — 시작 홀드를 더 높이 지정하세요');if(plOK(draft)&&wallDirty())saveWall();shareWall(draft)};
 $('sClr').onclick=()=>{draft.holds=[];stSel=null;commit()};
 $('sDef').onclick=()=>{draft.holds=structuredClone(defaultData);stSel=null;commit();toast('기본 벽의 홀드를 가져왔습니다 (역할은 비어 있음)')};
 
@@ -1420,7 +1420,7 @@ $('cc').innerHTML=`<div class="card"><div style="display:flex;align-items:center
 <div class="sh">성별</div><div class="row"><button data-g="m">남성</button><button data-g="f">여성</button></div>
 ${SL.map(([k,n,a,b,st,u])=>`<label class="sl"><span>${n}</span><b id="v_${k}"></b><input type="range" id="s_${k}" min="${a}" max="${b}" step="${st}" data-u="${u}"></label>`).join('')}
 ${Object.entries(PAL).map(([k,arr])=>`<div class="sh">${{skin:'피부',shirt:'상의',pant:'하의',hairc:'머리'}[k]}</div><div class="row">${arr.map(c=>`<button class="sw" data-p="${k}" data-v="${c}" aria-label="${k} 색" style="background:#${c.toString(16).padStart(6,'0')}"></button>`).join('')}</div>`).join('')}
-<div id="ccStats" class="stats"></div><div class="row"><button id="ccGo" class="on">캐릭터 설정 완료</button><button id="ccRst">기본값</button></div></div>`;
+<div id="ccStats" class="stats"></div><div class="row"><button id="ccCx">취소</button><button id="ccRst">기본값</button><button id="ccGo" class="on">완료</button></div></div>`;
 function ccSync(){$('ccName').value=CH.name;document.querySelectorAll('#cc [data-g]').forEach(b=>b.classList.toggle('on',b.dataset.g===CH.g));
  SL.forEach(([k,,,,,u])=>{const e=$('s_'+k);if(k==='ape'){e.min=CH.h-8;e.max=CH.h+12;e.value=CH.h+CH.ape;$('v_'+k).textContent=(CH.h+CH.ape)+u}else{e.value=CH[k];$('v_'+k).textContent=CH[k]+u}});
  document.querySelectorAll('#cc [data-p]').forEach(b=>b.classList.toggle('on',+b.dataset.v===CH[b.dataset.p]))}
@@ -1430,8 +1430,9 @@ document.querySelectorAll('#cc [data-g]').forEach(b=>b.onclick=()=>{CH.g=b.datas
 SL.forEach(([k])=>$('s_'+k).oninput=e=>{CH[k]=k==='ape'?+e.target.value-CH.h:+e.target.value;ccChange()});
 document.querySelectorAll('#cc [data-p]').forEach(b=>b.onclick=()=>{CH[b.dataset.p]=+b.dataset.v;ccChange()});
 $('ccRst').onclick=()=>{CH={...CDEF};ccChange()};
-function openChar(){$('title').style.display='none';closeCamp();closeTA();if(state==='set')setterUI(false);$('cc').style.display='flex';ccSync();ccChange()}
-$('ccGo').onclick=()=>{$('cc').style.display='none';LS.set('crux.char.v1',CH);openTitle()};$('ccB').onclick=()=>{drawer(false);openChar()};
+let ccOld=null;function ccCancel(){if(ccOld){CH={...ccOld};LS.set('crux.char.v1',CH);applyChar()}$('cc').style.display='none';openTitle();toast('변경을 취소했습니다')}
+function openChar(){ccOld={...CH};$('title').style.display='none';closeCamp();closeTA();if(state==='set')setterUI(false);$('cc').style.display='flex';ccSync();ccChange()}
+$('ccCx').onclick=ccCancel;$('ccGo').onclick=()=>{$('cc').style.display='none';LS.set('crux.char.v1',CH);openTitle()};$('ccB').onclick=()=>{drawer(false);openChar()};
 
 // ---------- personal records (top 5 per route, this device only) ----------
 function hashStr(x){let h=2166136261;for(let i=0;i<x.length;i++){h^=x.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)}
@@ -1542,6 +1543,7 @@ function clearScreen(rk){const c=CLR||{},cp=isCamp()&&!camp.data.daily,i=cp?ALLP
  $('soC').innerHTML=(c.st?chip('시간',tNow.toFixed(1)+'s'):'')+(rTm?chip('반응 속도',rTm.toFixed(3)+'s'):'')+chip('무브',moves)+(c.st?chip('홀드 사용',Math.round(c.pct*100)+'%')+chip('시도',c.att):'')+chip('내 기록',rk>=0?'#'+(rk+1):'—');
  let t='';if(c.st)t=c.st[2]?(rk===0?'완벽해요! 개인 최고 기록까지 세웠습니다':'완벽해요! 별 3개를 모두 모았습니다'):`홀드를 ${c.st[1]?60:35}% 이상 쓰면 별을 하나 더 받아요 (이번 ${c.used}/${c.tot}개)`;else if(c.daily)t=`오늘의 문제 완료! 연속 ${c.daily}일`;else{const n=tg?nextMed(tNow,tg):null;t=(rk===0?'개인 최고 기록!':'')+(n?(rk===0?' · ':'')+(LANG==='en'?`${(tNow-tg*n[1]).toFixed(1)}s off ${n[0]}`:`${n[0]} 까지 ${(tNow-tg*n[1]).toFixed(1)}초`):'')}
  $('soP').textContent=t;$('soR2').textContent=c.stage!=null?`🏆 스테이지 ${c.stage+1} 완료 · 별 ${c.got}/${c.mx}`:'';$('soR2').style.display=c.stage!=null?'':'none';
+ {const own=route===2&&taMode&&!RL&&!cp&&custom&&(custom.by||LIB.includes(custom));$('soSh').style.display=own?'':'none';$('soSh').onclick=()=>shareWall(custom);if(own&&custom.by&&custom.by!==CH.name&&custom.bt){const df=custom.bt-tNow;$('soP').textContent=LANG==='en'?(df>0?`You beat ${custom.by} by ${df.toFixed(1)}s! Send the challenge back`:`${(-df).toFixed(1)}s behind ${custom.by}. Try again!`):(df>0?`${custom.by}님의 기록을 ${df.toFixed(1)}초 앞섰어요! 도전장을 되돌려 보내세요`:`${custom.by}님의 기록까지 ${(-df).toFixed(1)}초 남았어요`)}}
  const pv=$('soPv'),nx=$('soNx'),np=cp?ALLP[i+1]:null;pv.style.display='';nx.style.display=cp?'':'none';$('soR').classList.toggle('on',!cp);
  if(cp){pv.textContent='◀ 이전 문제';pv.disabled=i<=0;pv.onclick=()=>{hide();campNav(-1)};const op=np&&probOpen(np);nx.disabled=!op;nx.textContent=!np?'마지막 문제':op?'다음 문제 ▶':`🔒 별 ${STG[np.i].need}개 필요`;nx.onclick=()=>{hide();campNav(1)}}
  else if(taMode){pv.textContent='⏱ 코스 선택';pv.disabled=false;pv.onclick=()=>{hide();openTA()}}
@@ -1615,6 +1617,39 @@ $('bkI').onclick=()=>{const v=$('bkT').value.trim();let o=null;try{if(!v.startsW
  const old=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('crux.'))old.push(k)}old.forEach(k=>localStorage.removeItem(k));for(const k in o)localStorage.setItem(k,o[k]);toast('불러왔어요. 다시 시작합니다');setTimeout(()=>location.reload(),700)};
 cv.addEventListener('pointerdown',()=>{if(document.body.classList.contains('drawer')&&!document.body.classList.contains('setmode'))drawer(false)});$('bk').onclick=()=>drawer(false);
 
+// ---------- share a wall as a link: the whole wall travels inside the URL, no server ----------
+const TYL=['jug','edge','crimp','sloper','pinch','foot','pocket','sidepull','volume'],ROL=['','lh','rh','h2','lf','rf','top'],COLL=['granite','yellow','blue','pink','green','orange','purple','black','sand','rust','red'],ENL=['gym','rock','lead'];
+const b64u=u=>{let s='';for(const x of u)s+=String.fromCharCode(x);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},ub64=t=>{const s=atob(t.replace(/-/g,'+').replace(/_/g,'/')),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+const wallBest=d=>{const r=(REC[rkOf(2,d)]||[])[0];return r?+r.t:0};
+function wallPack(d,by,bt){const o=[1,Math.max(0,ENL.indexOf(d.env||'gym'))],w16=v=>{v=Math.max(0,Math.min(65535,Math.round(v)));o.push(v>>8,v&255)},str=(t,n)=>{const b=[...new TextEncoder().encode(String(t).slice(0,n))];o.push(b.length,...b)};
+ w16((bt||0)*10);str(d.name,24);str(by||'',16);o.push(d.holds.length);
+ for(const h of d.holds){o.push(TYL.indexOf(h.ty)<<4|Math.max(0,ROL.indexOf(h.role||'')),Math.max(0,COLL.indexOf(h.col))<<4|h.p);w16((h.s+10)*1000);w16(h.t*1000);const T=Math.PI*2;o.push(Math.round((((h.rot||0)%T+T)%T)/T*256)&255);w16(Math.abs(h.sd|0)%65535||1);o.push(Math.round((h.sc||1)*100),Math.round((h.z||0)*400))}
+ let c=7;for(const x of o)c=(c*31+x)&255;o.push(c);return b64u(o)}
+function wallUnpack(t){try{if(typeof t!=='string'||t.length>6000||!/^[\w-]+$/.test(t))return null;const u=ub64(t),n=u.length-1;let c=7;for(let i=0;i<n;i++)c=(c*31+u[i])&255;if(c!==u[n]||u[0]!==1)return null;let i=2;const r16=()=>{const v=u[i]<<8|u[i+1];i+=2;return v},str=()=>{const l=u[i++],s=new TextDecoder().decode(u.slice(i,i+l));i+=l;return s};
+  const o={env:ENL[u[1]]||'gym',holds:[]},bt=r16()/10;o.name=str();const by=str(),k=u[i++];
+  for(let q=0;q<k;q++){const a=u[i++],b=u[i++],s=r16()/1000-10,t2=r16()/1000,rot=u[i++]/256*Math.PI*2,sd=r16(),sc=u[i++]/100,z=u[i++]/400;o.holds.push({p:b&15,s,t:t2,ty:TYL[a>>4],col:COLL[b>>4],role:ROL[a&15]||'',rot,sd,sc,z})}
+  if(i!==n)return null;const w=sanitize(o);if(!w||w.holds.length!==k||!plOK(w))return null;w.id=('w'+hashStr(rkOf(2,w))).toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,12);w.by=by.slice(0,16);w.bt=bt;return w}catch(e){return null}}
+const shareBase=()=>location.protocol==='https:'&&!/claude|anthropic/.test(location.hostname)?location.origin+location.pathname:'https://lsu7404.github.io/crux/';
+// little map of the wall for the cards
+function wallMap(cv,d){const W=cv.width=360,H=cv.height=360,q=cv.getContext('2d'),LD=d.env==='lead',hs=d.holds,x0=Math.min(...hs.map(h=>h.s))-.35,x1=Math.max(...hs.map(h=>h.s))+.35,y1=Math.max(...hs.map(h=>h.t))+.35,k=Math.min(W/(x1-x0),H/y1),ox=(W-(x1-x0)*k)/2;
+ const g=q.createLinearGradient(0,0,0,H);d.env==='rock'?(g.addColorStop(0,'#8a7566'),g.addColorStop(1,'#5f4f48')):LD?(g.addColorStop(0,'#c9ced6'),g.addColorStop(1,'#a3abb8')):(g.addColorStop(0,'#dcb983'),g.addColorStop(1,'#c09a62'));q.fillStyle=g;q.fillRect(0,0,W,H);
+ if(d.env!=='rock'){q.fillStyle='#0003';for(let x=ox%24;x<W;x+=24)for(let y=12;y<H;y+=24){q.beginPath();q.arc(x,y,1.5,0,7);q.fill()}}
+ for(const h of[...hs].sort((a,b)=>(b.ty==='volume')-(a.ty==='volume'))){const x=ox+(h.s-x0)*k,y=H-h.t*k,T=TYPES[h.ty].dim,r=k*(h.sc||1);q.save();q.translate(x,y);q.rotate(-(h.rot||0));q.fillStyle='#'+COL[h.col].toString(16).padStart(6,'0');q.beginPath();if(h.ty==='volume'){q.moveTo(0,-T[1]*1.3*r);q.lineTo(T[0]*1.15*r,T[1]*.7*r);q.lineTo(-T[0]*1.15*r,T[1]*.7*r)}else q.ellipse(0,0,Math.max(3.5,T[0]*1.25*r),Math.max(3,T[1]*1.25*r),0,0,7);q.fill();q.restore();
+  if(h.role){q.lineWidth=h.role==='top'?4:2.5;q.strokeStyle=h.role==='top'?'#fff':'#1b1b22';q.beginPath();q.arc(x,y,Math.max(9,T[0]*1.25*r+6),0,7);q.stroke();if(h.role==='top'){q.fillStyle='#fff';q.font='900 20px system-ui,sans-serif';q.textAlign='center';q.fillText('TOP',x,y<40?y+34:y-18)}}}}
+function shareWall(d){if(!d||!plOK(d))return toast('시작 손·발 4곳과 TOP을 정해야 공유할 수 있어요');const bt=wallBest(d),u=shareBase()+'#wall='+wallPack(d,CH.name,bt);
+ $('shT').textContent=d.name;$('shP').textContent=bt?(LANG==='en'?`Your best ${bt.toFixed(1)}s goes along as the time to beat.`:`내 최고 기록 ${bt.toFixed(1)}초가 도전 목표로 함께 전달됩니다.`):(LANG==='en'?'No send yet. Send it yourself first and your time becomes the target.':'아직 완등 기록이 없어요. 먼저 완등하면 내 기록이 도전 목표로 함께 전달됩니다.');
+ $('shU').value=u;wallMap($('shM'),d);$('shGo').style.display=navigator.share?'':'none';$('shr').style.display='flex';shareWall.d={u,t:LANG==='en'?`${CH.name} challenges you on "${d.name}"${bt?` · ${bt.toFixed(1)}s to beat`:''} — CRUX`:`${CH.name}님의 도전장! '${d.name}'${bt?` · 기록 ${bt.toFixed(1)}초`:''} — CRUX 클라이밍`}}
+const copyText=(v,el)=>{const ok=()=>toast('링크를 복사했어요. 친구에게 붙여 넣어 보내세요'),bad=()=>{try{el.focus();el.select();document.execCommand('copy')?ok():toast('링크를 길게 눌러 직접 복사하세요')}catch(e){toast('링크를 길게 눌러 직접 복사하세요')}};navigator.clipboard?navigator.clipboard.writeText(v).then(ok,bad):bad()};
+$('shC').onclick=()=>copyText($('shU').value,$('shU'));$('shGo').onclick=()=>{const o=shareWall.d;navigator.share({title:'CRUX',text:o.t,url:o.u}).catch(e=>{if(e&&e.name!=='AbortError')copyText(o.u,$('shU'))})};$('shX').onclick=()=>{$('shr').style.display='none'};
+let INV=null;
+function invKeep(w){const k=rkOf(2,w),i=LIB.findIndex(x=>rkOf(2,x)===k);if(i>=0){if(w.by!==CH.name||w.bt){LIB[i].by=w.by;LIB[i].bt=w.bt}LS.set('crux.lib.v1',LIB);return LIB[i]}if(LIB.length<30){LIB.push(w);LS.set('crux.lib.v1',LIB)}return w}
+function openInvite(w){INV=w;for(const k of['stgOv','ov','learn','shr','bkup','pm','cfg'])$(k).style.display='none';paused=false;celStop();hideTitle();tutEnd(true);closeCamp();closeTA();$('cc').style.display='none';$('inT').textContent=w.name;$('inB').textContent=w.by?(LANG==='en'?`A challenge from ${w.by}`:`${w.by}님이 보낸 도전장`):(LANG==='en'?'A challenge for you':'도전장이 도착했어요');
+ const n=w.holds.length,en={gym:['실내 짐','Indoor gym'],rock:['자연 암벽','Natural rock'],lead:['리드 벽 15m','Lead wall 15 m']}[w.env][LANG==='en'?1:0];$('inP').innerHTML=`<span>${en}</span><span>${LANG==='en'?n+' holds':'홀드 '+n+'개'}</span>`;$('inR').textContent=w.bt?(LANG==='en'?`Time to beat ${w.bt.toFixed(1)}s`:`목표 기록 ${w.bt.toFixed(1)}초`):(LANG==='en'?'No one has sent it yet':'아직 완등한 사람이 없어요');wallMap($('inM'),w);$('inv').style.display='flex'}
+function invClose(){$('inv').style.display='none';INV=null;openTitle()}
+$('inGo').onclick=()=>{const w=invKeep(INV);$('inv').style.display='none';INV=null;hideTitle();taMode=true;RL=null;custom=w;layout='';renderRoutes();reset(2)};
+$('inL').onclick=()=>{const full=LIB.length>=30;invKeep(INV);renderRoutes();invClose();toast(full?'벽은 30개까지 저장됩니다. 하나를 지운 뒤 다시 시도하세요':'저장했어요. 타임어택의 내가 만든 루트에서 도전할 수 있어요',2600)};$('inX').onclick=invClose;
+function readInvite(){const m=/^#wall=([\w-]+)/.exec(location.hash||'');if(!m)return false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}const w=wallUnpack(m[1]);if(!w){toast('링크가 잘렸거나 올바르지 않아 벽을 열 수 없어요',3200);return false}openInvite(w);return true}
+addEventListener('hashchange',()=>{if(state==='set')exitSetter();readInvite()});
 // ---------- loop ----------
 let last=performance.now(),acc=0;
 var rawDt=0,fpsN=0,fpsT=0,fpsDone=false;
@@ -1623,6 +1658,6 @@ function loop(now){viewOff();document.body.classList.toggle('home',state==='char
  if(paused)t0+=rawDt*1000;else update(dt);rawDt=0;if(TALLP){sun.position.set(P.x+2.5,P.y+8,P.z+7);sun.target.position.copy(P);sun.target.updateMatrixWorld();fill.position.set(-3,P.y+3,4)}{const cc=$('cc').style.display==='flex',on=cc||WB.ct;if(on){fill.position.copy(cam.position).lerp(head.position,.35).add(V(.22,.26,0));fill.intensity=cc?5.5:3.2;WB.lt=1}else if(WB.lt){WB.lt=0;fill.intensity=ROCKON?5:14;if(!TALLP)fill.position.set(-3,4,4)}}if(route>=8||LEADC())ropeUpd();if(route===8)spTimer(cdT>0?0:tNow);ghTick();updCam(dt);chalkTick(dt);tutTick();hlTick();acc+=dt;if(acc>.2){acc=0;ui();if(hov)setHover(hov)}
  const kb=state==='char'&&$('cc').style.display!=='flex';if(kb!==loop.kb){loop.kb=kb;document.body.classList.toggle('keyon',kb)}
  if(!kb)ren.render(scene,cam);requestAnimationFrame(loop)}
-applyChar();buildDefault();reset(0);openTitle();if(!LS.get('crux.char.v1')&&!LS.get('crux.tut.done')){hideTitle();tutStart()}requestAnimationFrame(loop);
+applyChar();buildDefault();reset(0);openTitle();if(!LS.get('crux.char.v1')&&!LS.get('crux.tut.done')){hideTitle();tutStart()}readInvite();requestAnimationFrame(loop);
 requestAnimationFrame(()=>requestAnimationFrame(()=>{const l=$('load');if(!l)return;clearInterval(window.__lt);clearTimeout(window.__ls);l.classList.add('done');setTimeout(()=>l.remove(),700)}));
 }
