@@ -1,0 +1,8 @@
+CRUX : BEYOND THE HOLD - third-party assets
+three.js - MIT License - https://threejs.org
+Phosphor Icons (f-cx.woff2) - MIT License - https://phosphoricons.com
+Sofia Sans Extra Condensed / Semi Condensed - SIL Open Font License 1.1
+Black Han Sans - SIL Open Font License 1.1
+Dela Gothic One - SIL Open Font License 1.1
+Noto Sans KR / JP / SC / TC - SIL Open Font License 1.1
+Fonts are subset to the characters used in the game.
