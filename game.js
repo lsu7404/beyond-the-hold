@@ -1,10 +1,10 @@
-// CRUX : Beyond the Hold 7.3 — game code
+// BEYOND THE HOLD 7.4 — game code
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {EN_D,EN_EX,EN_RX} from './i18n.js?v=7.3';
+import {EN_D,EN_EX,EN_RX} from './i18n.js?v=7.4';
 {
 
 const TOUCH=matchMedia('(pointer:coarse)').matches||Math.min(window.innerWidth,window.innerHeight)<520;if(TOUCH)document.body.classList.add('touch');
-const VER='V7.3';const $=i=>document.getElementById(i);
+const VER='V7.4';const $=i=>document.getElementById(i);
 const VW=()=>window.ROT?window.innerHeight:window.innerWidth,VH=()=>window.ROT?window.innerWidth:window.innerHeight,ex=e=>window.ROT?e.clientY:e.clientX,ey=e=>window.ROT?window.innerWidth-e.clientX:e.clientY;
 addEventListener('pointerup',()=>{try{const o=screen.orientation;if(TOUCH&&o&&o.lock&&(document.fullscreenElement||matchMedia('(display-mode:fullscreen),(display-mode:standalone)').matches))o.lock('landscape').catch(()=>{})}catch(e){}},{once:true});
 
@@ -48,7 +48,7 @@ function trE(s){if(s&&s.includes(' · ')&&/아레트|코너|케이브|슬랩|지
   else if(n.nodeType===1){if(skip(n))return;for(const a of ATT){const v=n.getAttribute(a);if(v&&HAN.test(v)){const r=tr(v);if(r!==v)n.setAttribute(a,r)}}for(let c=n.firstChild;c;c=c.nextSibling)fixNode(c)}};
  const mo=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')fixNode(m.target);else if(m.type==='attributes')fixNode(m.target);else m.addedNodes.forEach(fixNode)}});
  mo.observe(document.body,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:ATT});
- fixNode(document.body);document.title='CRUX : Beyond the Hold';
+ fixNode(document.body);document.title='BEYOND THE HOLD';
 }
 const GA_ID='';/* GA4 측정 ID(G-XXXX)를 넣으면 활성화 */
 function track(n,p){try{const k='crux.stat.v1',st=JSON.parse(localStorage.getItem(k)||'{}');st.ev=st.ev||{};st.ev[n]=(st.ev[n]||0)+1;localStorage.setItem(k,JSON.stringify(st));if(GA_ID&&window.gtag)gtag('event',n,p||{})}catch(e){}}
@@ -133,7 +133,7 @@ const paneMat=(tex,r=.62)=>new THREE.MeshStandardMaterial({map:tex,roughness:r,b
 const PADM=[];function padMat(){if(PADM[0])return PADM;const S=512,[c,g]=cvs(S,S);g.fillStyle='#2a3f74';g.fillRect(0,0,S,S);
  for(let i=0;i<900;i++){g.fillStyle=`rgba(${Math.random()<.5?'255,255,255':'0,0,20'},${Math.random()*.035})`;g.fillRect(Math.random()*S,Math.random()*S,Math.random()*60,1+Math.random()*2)}
  g.strokeStyle='rgba(8,12,30,.75)';g.lineWidth=3;g.strokeRect(14,14,S-28,S-28);g.setLineDash([7,5]);g.strokeStyle='rgba(210,222,255,.38)';g.lineWidth=1.6;g.strokeRect(22,22,S-44,S-44);g.setLineDash([]);
- g.save();g.translate(S/2,S*.84);g.textAlign='center';g.fillStyle='rgba(255,255,255,.72)';g.font='italic 900 62px system-ui,sans-serif';g.fillText('CRUX',0,0);g.fillStyle='#ffb02e';g.fillRect(-74,12,148,5);g.restore();
+ g.save();g.translate(S/2,S*.84);g.textAlign='center';g.fillStyle='rgba(255,255,255,.72)';g.font='italic 900 44px system-ui,sans-serif';g.fillText('BEYOND',0,-26);g.fillStyle='#ffb02e';g.font='italic 900 34px system-ui,sans-serif';g.fillText('THE HOLD',0,8);g.restore();
  for(let i=0;i<26;i++){const x=60+Math.random()*390,y=40+Math.random()*240,r=14+Math.random()*34,q=g.createRadialGradient(x,y,1,x,y,r);q.addColorStop(0,'rgba(255,255,255,.10)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(x-r,y-r,2*r,2*r)}
  const top=new THREE.MeshStandardMaterial({map:cTex(c),roughness:.52,bumpMap:GRITW,bumpScale:.25,envMapIntensity:.7}),side=new THREE.MeshStandardMaterial({color:0x1c2a50,roughness:.5,envMapIntensity:.7});
  PADM.push(side,side,top,side,side,side);return PADM}
@@ -148,7 +148,7 @@ const WLT={};function wallTex(kind,w,h){const k=kind+w+'x'+h;if(WLT[k])return WL
   g.save();g.globalAlpha=.9;const pk=(x,s,cl)=>{g.fillStyle=cl;g.beginPath();g.moveTo(x-s*1.25,y0-.1*u);g.lineTo(x,y0-s);g.lineTo(x+s*1.4,y0-.1*u);g.fill()};
   if(kind!=='side'){pk(W*.2,2.3*u,'#3b3e49');pk(W*.36,3.1*u,'#2d303a');pk(W*.8,2.7*u,'#343742');pk(W*.66,1.8*u,'#454856')}else{pk(W*.25,1.9*u,'#3b3e49');pk(W*.75,2.2*u,'#343742')}g.restore();
   g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';
-  if(kind==='back'){g.font=`italic 900 ${1.75*u}px system-ui,sans-serif`;g.fillText('CRUX',W*.5,H-4.35*u);g.font=`800 ${.34*u}px system-ui,sans-serif`;g.fillStyle='#ffb02e';g.fillText('B E Y O N D   T H E   H O L D',W*.5,H-3.2*u)}
+  if(kind==='back'){g.font=`italic 900 ${1.35*u}px system-ui,sans-serif`;g.fillText('BEYOND',W*.5,H-4.55*u);g.font=`italic 900 ${1.08*u}px system-ui,sans-serif`;g.fillStyle='#ffb02e';g.fillText('THE HOLD',W*.5,H-3.42*u)}
   t.needsUpdate=true};draw();texImg('rock',draw);return WLT[k]=t}
 // x half-width, z back, z front, height
 function mkRoom(g,X,z0,z1,H){const D=z1-z0,zc=(z0+z1)/2,bm=new THREE.MeshStandardMaterial({color:0x23252b,roughness:.55,metalness:.35}),W=(kind,w,ry,x,z)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,H),new THREE.MeshStandardMaterial({map:wallTex(kind,w,H),roughness:.9,envMapIntensity:.7}));m.rotation.y=ry;m.position.set(x,H/2,z);g.add(m);return m};
@@ -471,7 +471,7 @@ function buildRockEnv(){rockG=new THREE.Group();scene.add(rockG);
  const gg=new THREE.PlaneGeometry(56,56,110,110),gp=gg.attributes.position,gc=[],c=new THREE.Color(),c2=new THREE.Color();
  for(let i=0;i<gp.count;i++){const x=gp.getX(i),y=gp.getY(i),n=noise2(x*.55,y*.55),d=Math.hypot(x,y+1.5),h=PL(x,-y);gp.setZ(i,h);c.set(0x8d7752);c2.set(0x6f7a3c).multiplyScalar(.85+.25*noise2(x*1.9,y*1.7));c.lerp(c2,THREE.MathUtils.clamp((d-4.2+n*1.8)/2.6,0,1));if(h<-.35)c.lerp(c2.set(0x77706a),Math.min(1,(-h-.35)*1.4));gc.push(c.r,c.g,c.b)}
  gg.setAttribute('color',new THREE.Float32BufferAttribute(gc,3));gg.computeVertexNormals();const gm=new THREE.Mesh(gg,rockMat({s:.31,s2:1.3,b:1.1,cr:.45}));gm.rotation.x=-Math.PI/2;gm.position.y=.001;gm.receiveShadow=true;rockG.add(gm);
- [[-2.6,'#1f8a8a',.2],[0,'#b8402f',-.1],[2.6,'#33363d',.15]].forEach(([x,cl,r])=>{const[cc,q]=cvs(256,208);q.fillStyle=cl;q.fillRect(0,0,256,208);q.fillStyle='rgba(0,0,0,.28)';q.fillRect(126,0,4,208);q.strokeStyle='rgba(255,255,255,.35)';q.setLineDash([6,4]);q.strokeRect(8,8,240,192);q.fillStyle='rgba(255,255,255,.85)';q.font='italic 900 34px system-ui,sans-serif';q.fillText('CRUX',150,182);
+ [[-2.6,'#1f8a8a',.2],[0,'#b8402f',-.1],[2.6,'#33363d',.15]].forEach(([x,cl,r])=>{const[cc,q]=cvs(256,208);q.fillStyle=cl;q.fillRect(0,0,256,208);q.fillStyle='rgba(0,0,0,.28)';q.fillRect(126,0,4,208);q.strokeStyle='rgba(255,255,255,.35)';q.setLineDash([6,4]);q.strokeRect(8,8,240,192);q.fillStyle='rgba(255,255,255,.85)';q.font='italic 900 26px system-ui,sans-serif';q.fillText('BEYOND',134,184);
   const sd=new THREE.MeshStandardMaterial({color:new THREE.Color(cl).multiplyScalar(.6),roughness:.8}),tp=new THREE.MeshStandardMaterial({map:cTex(cc),roughness:.75,bumpMap:GRITW,bumpScale:.4}),pad=new THREE.Mesh(rbox(1.3,.12,1.05,.035),[sd,sd,tp,sd,sd,sd]);pad.position.set(x,.06,1.1);pad.rotation.y=r;pad.castShadow=pad.receiveShadow=true;rockG.add(pad)});
  // conifers: stacked jagged skirts, three shapes instanced around the plateau
  let q=17;const r=()=>(q=(q*16807)%2147483647)/2147483647,M=new THREE.Matrix4(),Q=new THREE.Quaternion();
@@ -2004,7 +2004,7 @@ $('vibB').onclick=()=>{FX.vib=FX.vib?0:1;fxSave();fxUI();if(FX.vib){if(!navigato
  addEventListener('pointermove',e=>{if(R)set(e)},true);for(const n of['pointerup','pointercancel'])addEventListener(n,()=>{if(R){const t=R;R=null;t.dispatchEvent(new Event('change',{bubbles:true}))}},true);
  document.addEventListener('touchstart',e=>{if(e.target&&e.target.type==='range')e.preventDefault()},{passive:false,capture:true})}
 let paused=false,cfgFrom='';
-function openCfg(from){setTimeout(()=>guide('cfg'),60);cfgFrom=from;$('cfDa').style.display=from==='home'?'':'none';$('cfV').textContent='CRUX : BEYOND THE HOLD · '+VER;fxUI();$('cfg').style.display='flex'}
+function openCfg(from){setTimeout(()=>guide('cfg'),60);cfgFrom=from;$('cfDa').style.display=from==='home'?'':'none';$('cfV').textContent='BEYOND THE HOLD · '+VER;fxUI();$('cfg').style.display='flex'}
 function closeCfg(){$('cfg').style.display='none';if(cfgFrom==='pm')pause(true)}
 $('cfX').onclick=closeCfg;$('tCfg').onclick=()=>openCfg('home');$('cfTut').onclick=()=>{$('cfg').style.display='none';hideTitle();pause(false);tutStart()};
 function pause(v){if(v&&!['play','sent','fallen','charge'].includes(state))return;if(v&&state==='charge')cancelDyn();paused=v;$('pm').style.display=v?'flex':'none';if(!v)return;$('pmN').style.display=hintCan()&&state==='play'?'':'none';const R=ROUTES[route],cp=isCamp()&&!camp.data.daily;
@@ -2661,10 +2661,10 @@ $('crNo').onclick=()=>{$('crN').style.display='none'};document.querySelectorAll(
 $('lrnB').onclick=()=>{$('learn').style.display='none'};
 $('rtB').onclick=retry;$('hmB').onclick=openTitle;$('lrnR').onclick=()=>{if(isCamp())showLearn(camp.data,true)};$('cpPv').onclick=()=>campNav(-1);$('cpNx').onclick=()=>campNav(1);$('ovH').onclick=openTitle;$('tCamp').onclick=()=>openCamp();$('tTA').onclick=()=>openTA();$('taB').onclick=()=>openTA();$('taX').onclick=()=>{closeTA();if(taFrom||state==='char')$('title').style.display='grid';else if(state==='play')pause(true)};$('tDaily').onclick=()=>campStart(dailyProblem());$('tChar').onclick=()=>openChar();$('tTrn').onclick=openTrain;$('pcard').onclick=openPrf;
 $('tSet').onclick=()=>{hideTitle();enterSetter()};$('tTut').onclick=()=>{hideTitle();tutStart()};$('homeB').onclick=openTitle;
-function bkExport(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('crux.')&&!k.startsWith('crux.gh'))o[k]=localStorage.getItem(k)}return 'CRUX1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
+function bkExport(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('crux.')&&!k.startsWith('crux.gh'))o[k]=localStorage.getItem(k)}return 'HOLD1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
 $('bkB').onclick=()=>{drawer(false);$('bkT').value=bkExport();$('bkup').style.display='flex'};$('bkX').onclick=()=>{$('bkup').style.display='none'};
 $('bkC').onclick=()=>{const v=bkExport();$('bkT').value=v;$('bkT').select();(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('백업 코드를 복사했어요')).catch(()=>{try{document.execCommand('copy');toast('백업 코드를 복사했어요')}catch(e){toast('코드를 길게 눌러 직접 복사하세요')}})};
-$('bkI').onclick=()=>{const v=$('bkT').value.trim();let o=null;try{if(!v.startsWith('CRUX1:')||v.length>3e6)throw 0;o=JSON.parse(decodeURIComponent(escape(atob(v.slice(6)))));if(!o||typeof o!=='object')throw 0;for(const k in o)if(!k.startsWith('crux.')||typeof o[k]!=='string')throw 0}catch(e){return toast('올바른 백업 코드가 아닙니다')}
+$('bkI').onclick=()=>{let v=$('bkT').value.trim(),o=null;try{v=v.replace(/^CRUX1:/,'HOLD1:');if(!v.startsWith('HOLD1:')||v.length>3e6)throw 0;o=JSON.parse(decodeURIComponent(escape(atob(v.slice(6)))));if(!o||typeof o!=='object')throw 0;for(const k in o)if(!k.startsWith('crux.')||typeof o[k]!=='string')throw 0}catch(e){return toast('올바른 백업 코드가 아닙니다')}
  if(!confirm('지금 이 기기의 진행 상황을 백업 코드 내용으로 바꿀까요? 되돌릴 수 없습니다.'))return;
  const old=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('crux.'))old.push(k)}old.forEach(k=>localStorage.removeItem(k));for(const k in o)localStorage.setItem(k,o[k]);toast('불러왔어요. 다시 시작합니다');setTimeout(()=>location.reload(),700)};
 cv.addEventListener('pointerdown',()=>{if(document.body.classList.contains('drawer')&&!document.body.classList.contains('setmode'))drawer(false)});$('bk').onclick=()=>drawer(false);
@@ -2690,9 +2690,9 @@ function wallMap(cv,d){const W=cv.width=360,H=cv.height=360,q=cv.getContext('2d'
   if(h.role){q.lineWidth=h.role==='top'?4:2.5;q.strokeStyle=h.role==='top'?'#fff':'#1b1b22';q.beginPath();q.arc(x,y,Math.max(9,T[0]*1.25*r+6),0,7);q.stroke();if(h.role==='top'){q.fillStyle='#fff';q.font='900 20px system-ui,sans-serif';q.textAlign='center';q.fillText('TOP',x,y<40?y+34:y-18)}}}}
 function shareWall(d){if(!d||!plOK(d))return toast('시작 손·발 4곳과 TOP을 정해야 공유할 수 있어요');const bt=wallBest(d),u=shareBase()+'#wall='+wallPack(d,CH.name,bt);
  $('shT').textContent=d.name;$('shP').textContent=bt?(LANG!=='ko'?EL('Your best {0}s goes along as the time to beat.',[bt.toFixed(1)]):`내 최고 기록 ${bt.toFixed(1)}초가 도전 목표로 함께 전달됩니다.`):(LANG!=='ko'?EL('No send yet. Send it yourself first and your time becomes the target.'):'아직 완등 기록이 없어요. 먼저 완등하면 내 기록이 도전 목표로 함께 전달됩니다.');
- $('shU').value=u;wallMap($('shM'),d);$('shGo').style.display=navigator.share?'':'none';$('shr').style.display='flex';shareWall.d={u,t:LANG!=='ko'?EL('{0} challenges you on "{1}"{2} — CRUX',[CH.name,d.name,bt?` · ${bt.toFixed(1)}s to beat`:'']):`${CH.name}님의 도전장! '${d.name}'${bt?` · 기록 ${bt.toFixed(1)}초`:''} — CRUX 클라이밍`}}
+ $('shU').value=u;wallMap($('shM'),d);$('shGo').style.display=navigator.share?'':'none';$('shr').style.display='flex';shareWall.d={u,t:LANG!=='ko'?EL('{0} challenges you on "{1}"{2} — BEYOND THE HOLD',[CH.name,d.name,bt?` · ${bt.toFixed(1)}s to beat`:'']):`${CH.name}님의 도전장! '${d.name}'${bt?` · 기록 ${bt.toFixed(1)}초`:''} — BEYOND THE HOLD 클라이밍`}}
 const copyText=(v,el)=>{const ok=()=>toast('링크를 복사했어요. 친구에게 붙여 넣어 보내세요'),bad=()=>{try{el.focus();el.select();document.execCommand('copy')?ok():toast('링크를 길게 눌러 직접 복사하세요')}catch(e){toast('링크를 길게 눌러 직접 복사하세요')}};navigator.clipboard?navigator.clipboard.writeText(v).then(ok,bad):bad()};
-$('shC').onclick=()=>copyText($('shU').value,$('shU'));$('shGo').onclick=()=>{const o=shareWall.d;navigator.share({title:'CRUX',text:o.t,url:o.u}).catch(e=>{if(e&&e.name!=='AbortError')copyText(o.u,$('shU'))})};$('shX').onclick=()=>{$('shr').style.display='none'};
+$('shC').onclick=()=>copyText($('shU').value,$('shU'));$('shGo').onclick=()=>{const o=shareWall.d;navigator.share({title:'BEYOND THE HOLD',text:o.t,url:o.u}).catch(e=>{if(e&&e.name!=='AbortError')copyText(o.u,$('shU'))})};$('shX').onclick=()=>{$('shr').style.display='none'};
 let INV=null;
 function invKeep(w){const k=rkOf(2,w),i=LIB.findIndex(x=>rkOf(2,x)===k);if(i>=0){if(w.by!==CH.name||w.bt){LIB[i].by=w.by;LIB[i].bt=w.bt}LS.set('crux.lib.v1',LIB);return LIB[i]}if(LIB.length<30){LIB.push(w);LS.set('crux.lib.v1',LIB)}return w}
 function openInvite(w){shClose();INV=w;for(const k of['stgOv','ov','learn','shr','bkup','pm','cfg'])$(k).style.display='none';paused=false;celStop();hideTitle();tutEnd(true);closeCamp();closeTA();$('cc').style.display='none';$('inT').textContent=w.name;$('inB').textContent=w.by?(LANG!=='ko'?EL('A challenge from {0}',[w.by]):`${w.by}님이 보낸 도전장`):(LANG!=='ko'?EL('A challenge for you'):'도전장이 도착했어요');
@@ -2742,11 +2742,11 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().ca
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'&&!paused&&!tut.on&&!EN.on&&route!==7)pause(true);if(document.hidden&&RP.rec){rpAbort();setTimeout(()=>toast('화면을 벗어나 영상 저장이 중단됐어요',3000),400)}});
 const rpName=()=>(RL?RLY[RL.k][0]:isCamp()?camp.data.name:ROUTES[route].nm).replace(/^★ /,'');
 function rpPost(){const r=RP.rec;if(!r||r.done)return;const g=r.g,W=1280,H=720,w=cv.width,h=cv.height,k=Math.max(W/w,H/h);g.drawImage(cv,(W-w*k)/2,(H-h*k)/2,w*k,h*k);
- const q=g.createLinearGradient(0,H-170,0,H);q.addColorStop(0,'rgba(10,6,16,0)');q.addColorStop(1,'rgba(10,6,16,.72)');g.fillStyle=q;g.fillRect(0,H-170,W,170);g.textBaseline='alphabetic';g.textAlign='left';g.fillStyle='#fff';g.font='italic 900 54px Archivo,system-ui,sans-serif';g.fillText('CRUX',44,H-44);g.fillStyle='#ff9a2b';g.fillRect(46,H-34,132,5);
+ const q=g.createLinearGradient(0,H-170,0,H);q.addColorStop(0,'rgba(10,6,16,0)');q.addColorStop(1,'rgba(10,6,16,.72)');g.fillStyle=q;g.fillRect(0,H-170,W,170);g.textBaseline='alphabetic';g.textAlign='left';g.fillStyle='#fff';g.font='italic 900 42px Archivo,system-ui,sans-serif';g.fillText('BEYOND THE HOLD',44,H-44);g.fillStyle='#ff9a2b';g.fillRect(46,H-34,132,5);
  g.textAlign='right';g.fillStyle='#ffd23f';g.font='italic 900 50px Archivo,system-ui,sans-serif';g.fillText(tNow.toFixed(1)+'s',W-44,H-44);g.fillStyle='#fff';g.font='700 24px system-ui,sans-serif';g.fillText(tr(rpName())+' · '+CH.name,W-44,H-100);
- const o=Math.max(0,Math.min(1,(RP.t-RP.dur)/.35));if(o>0){g.fillStyle=`rgba(12,8,20,${.62*o})`;g.fillRect(0,0,W,H);g.globalAlpha=o;g.textAlign='center';g.fillStyle='#fff';g.font='italic 900 110px Archivo,system-ui,sans-serif';g.fillText(LANG!=='ko'?EL('SENT!'):'완등!',W/2,H/2-30);g.fillStyle='#ffd23f';g.font='italic 900 84px Archivo,system-ui,sans-serif';g.fillText(RP.sv.tNow.toFixed(route===8?2:1)+'s',W/2,H/2+70);g.fillStyle='#fff';g.font='700 28px system-ui,sans-serif';g.fillText('CRUX : BEYOND THE HOLD',W/2,H/2+130);g.globalAlpha=1}}
-function rpDone(b,mt){const ext=/mp4/.test(mt)?'mp4':'webm',nm='CRUX_'+tr(rpName()).replace(/[^\p{L}\p{N}]+/gu,'_').slice(0,30)+'_'+RP.sv.tNow.toFixed(1)+'s.'+ext,url=URL.createObjectURL(b);if(rpDone.u)URL.revokeObjectURL(rpDone.u);rpDone.u=url;const v=$('rpM');v.src=url;v.play&&v.play().catch(()=>{});
- let f=null;try{f=new File([b],nm,{type:b.type})}catch(e){}const can=!!(f&&navigator.canShare&&navigator.canShare({files:[f]}));$('rpvS').style.display=can?'':'none';$('rpvS').onclick=()=>navigator.share({files:[f],title:'CRUX'}).catch(()=>{});$('rpvD').onclick=()=>{const a=document.createElement('a');a.href=url;a.download=nm;document.body.appendChild(a);a.click();a.remove();toast('저장을 시작했어요. 저장되지 않으면 영상을 길게 눌러 저장하세요',3200)};
+ const o=Math.max(0,Math.min(1,(RP.t-RP.dur)/.35));if(o>0){g.fillStyle=`rgba(12,8,20,${.62*o})`;g.fillRect(0,0,W,H);g.globalAlpha=o;g.textAlign='center';g.fillStyle='#fff';g.font='italic 900 110px Archivo,system-ui,sans-serif';g.fillText(LANG!=='ko'?EL('SENT!'):'완등!',W/2,H/2-30);g.fillStyle='#ffd23f';g.font='italic 900 84px Archivo,system-ui,sans-serif';g.fillText(RP.sv.tNow.toFixed(route===8?2:1)+'s',W/2,H/2+70);g.fillStyle='#fff';g.font='700 28px system-ui,sans-serif';g.fillText('BEYOND THE HOLD',W/2,H/2+130);g.globalAlpha=1}}
+function rpDone(b,mt){const ext=/mp4/.test(mt)?'mp4':'webm',nm='BeyondTheHold_'+tr(rpName()).replace(/[^\p{L}\p{N}]+/gu,'_').slice(0,30)+'_'+RP.sv.tNow.toFixed(1)+'s.'+ext,url=URL.createObjectURL(b);if(rpDone.u)URL.revokeObjectURL(rpDone.u);rpDone.u=url;const v=$('rpM');v.src=url;v.play&&v.play().catch(()=>{});
+ let f=null;try{f=new File([b],nm,{type:b.type})}catch(e){}const can=!!(f&&navigator.canShare&&navigator.canShare({files:[f]}));$('rpvS').style.display=can?'':'none';$('rpvS').onclick=()=>navigator.share({files:[f],title:'BEYOND THE HOLD'}).catch(()=>{});$('rpvD').onclick=()=>{const a=document.createElement('a');a.href=url;a.download=nm;document.body.appendChild(a);a.click();a.remove();toast('저장을 시작했어요. 저장되지 않으면 영상을 길게 눌러 저장하세요',3200)};
  $('rpvI').textContent=`${ext.toUpperCase()} · ${(b.size/1048576).toFixed(1)}MB`;$('rpv').style.display='flex'}
 $('rpP').onclick=()=>{if(RP.t>=RP.dur-.01){RP.t=0;RP.gl=-1}RP.play=!RP.play;rpUI()};$('rpS').onclick=()=>{RP.sp=RP.sp===1?2:RP.sp===2?.25:RP.sp===.25?.5:1;rpUI()};$('rpC').onclick=()=>{RP.cam=RP.cam==='auto'?'free':'auto';RP.shot=-1;rpUI()};$('rpT').oninput=e=>{RP.t=+e.target.value/1000*RP.dur;RP.play=false;RP.gl=-1;RP.shot=-1;rpUI()};$('rpV').onclick=rpSave;$('rpX').onclick=()=>rpClose();$('rpvX').onclick=()=>{$('rpv').style.display='none';$('rpM').pause()};$('soRp').onclick=rpOpen;
 // ---------- loop ----------

@@ -1,4 +1,4 @@
-CRUX : BEYOND THE HOLD - third-party assets
+BEYOND THE HOLD - third-party assets
 three.js - MIT License - https://threejs.org
 MakeHuman core assets (body mesh and morph targets, body.js) - CC0 1.0 - http://www.makehumancommunity.org
 Phosphor Icons (f-cx.woff2) - MIT License - https://phosphoricons.com

@@ -287,3 +287,8 @@ div.tgc>span:nth-child(2){min-width:0}div.tgc>span:nth-child(2)>b{white-space:no
 
 /* 7.3 */
 .jpl b{color:#7dff4a}.jpl b.wn{color:#ffc238}.jpl b.bad{color:#ff7a6a}#cdn.sp:not(.k3){flex-wrap:nowrap}
+
+/* 7.4: title lockup, two plain lines set to one width */
+.lt1,#title .t1,.lt2,#title .t2{font-family:var(--fd);font-style:italic;font-weight:900;letter-spacing:-.012em;white-space:nowrap;background:none;-webkit-background-clip:border-box;background-clip:border-box;filter:none;padding:0;margin:0;text-shadow:0 2px 14px #0006}
+.lt1,#title .t1{font-size:clamp(62px,calc(21.5*var(--vh)),94px);line-height:.80;color:#fff}
+.lt2,#title .t2{font-size:clamp(50px,calc(18.1*var(--vh)),79px);line-height:.86;color:#ff8a2b;margin-top:.04em}
