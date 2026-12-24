@@ -1,10 +1,10 @@
-// BEYOND THE HOLD 7.9 — game code
+// BEYOND THE HOLD 7.9.1 — game code
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {EN_D,EN_EX,EN_RX} from './i18n.js?v=7.9';
+import {EN_D,EN_EX,EN_RX} from './i18n.js?v=7.9.1';
 {
 
 const TOUCH=matchMedia('(pointer:coarse)').matches||Math.min(window.innerWidth,window.innerHeight)<520;if(TOUCH)document.body.classList.add('touch');
-const VER='V7.9';const $=i=>document.getElementById(i);
+const VER='V7.9.1';const $=i=>document.getElementById(i);
 const VW=()=>window.ROT?window.innerHeight:window.innerWidth,VH=()=>window.ROT?window.innerWidth:window.innerHeight,ex=e=>window.ROT?e.clientY:e.clientX,ey=e=>window.ROT?window.innerWidth-e.clientX:e.clientY;
 addEventListener('pointerup',()=>{try{const o=screen.orientation;if(TOUCH&&o&&o.lock&&(document.fullscreenElement||matchMedia('(display-mode:fullscreen),(display-mode:standalone)').matches))o.lock('landscape').catch(()=>{})}catch(e){}},{once:true});
 
@@ -3123,7 +3123,7 @@ const BASP=[['벽을 오르는 스포츠예요','벽에 붙은 색색의 손잡�
 ['시작과 끝이 있어요','정해진 시작 홀드에서 출발해요. 하얀 고리가 있는 TOP 홀드를 두 손으로 잡으면 성공이고, 이걸 완등이라고 해요.',[['시작',0],['TOP',1]]],
 ['팔보다 다리예요','팔 힘은 금방 빠져요. 계단을 오르듯 발로 몸을 밀어 올리고, 팔은 벽에서 떨어지지 않게 거들기만 하세요.'],
 ['남은 힘을 보세요','손마다 남은 힘이 초록 고리로 보여요. 고리가 빨개지면 곧 떨어진다는 뜻이에요. 그 손을 놓고 잠깐 쉬면 다시 차오릅니다.'],
-['떨어져도 괜찮아요','바닥에는 두꺼운 매트가 있어요. 실제 선수들도 한 문제를 수십 번 떨어지면서 풀어요. 바로 다시 해 보면 됩니다.'],
+['떨어지면 처음부터예요','힘이 다 빠진 손은 홀드에서 미끄러져요. 두 손이 모두 떨어지거나 발이나 몸이 바닥 매트에 닿으면 실패예요. 횟수 제한은 없으니 시작 홀드에서 다시 도전하세요.'],
 ['V 숫자는 난이도예요','V0이 가장 쉽고 숫자가 클수록 어려워요. 벽이 앞으로 기울수록, 홀드가 작을수록 힘들어집니다. V0부터 천천히 시작하세요.']];
 const BASH=[['jug',1,'손잡이처럼 깊어서 가장 편해요. 쉴 때도 여기서 쉬세요.'],['horn',1,'뿔처럼 튀어나왔어요. 손을 걸치듯 감아 잡아요.'],['rail',1,'옆으로 길어서 두 손을 나란히 놓기 좋아요.'],['foot',1,'작은 발판이에요. 발끝으로 콕 디뎌요.'],['edge',2,'얇은 턱이에요. 손가락을 가지런히 걸어요.'],['sidepull',2,'세로로 서 있어요. 옆으로 당기며 몸을 반대로 기울여요.'],['undercling',2,'아래로 열려 있어요. 손바닥을 위로 해서 당겨요.'],['pinch',2,'엄지와 손가락으로 꼬집듯 집어요.'],['volume',2,'벽에 붙은 큰 덩어리예요. 손도 발도 올릴 수 있어요.'],['tufa',2,'세로로 긴 기둥이에요. 양쪽에서 집어 잡아요.'],['pocket',3,'구멍이에요. 손가락 두세 개를 넣어 당겨요.'],['ball',3,'공처럼 둥글어요. 손바닥으로 감싸고 몸을 낮춰요.'],['sloper',3,'걸리는 곳이 없어요. 손바닥을 넓게 붙이고 매달려요.'],['crimp',3,'손가락 끝만 걸려요. 힘이 빨리 빠지니 바로 지나가요.'],['mono',3,'손가락 하나만 들어가요. 가장 어려운 홀드예요.']];
 const BASW=[['문제','시작부터 TOP까지 정해진 길이에요. 퍼즐처럼 푼다고 해서 문제라고 불러요.'],['완등','TOP 홀드를 두 손으로 잡는 거예요.'],['매칭','한 홀드에 두 손을 모으는 거예요.'],['다이노','손이 안 닿는 홀드로 뛰어서 잡는 동작이에요.'],['플래그','한 발을 떼어 옆으로 뻗어서 균형을 잡는 동작이에요.'],['힐훅','뒤꿈치를 홀드에 걸어 버티는 동작이에요. 게임에서는 자동으로 해요.'],['오버행','앞으로 기운 벽이에요. 팔 힘이 더 필요해요.'],['슬랩','뒤로 누운 벽이에요. 힘보다 균형이 중요해요.'],['리드','로프를 걸면서 높은 벽을 오르는 종목이에요.'],['세터','홀드를 붙여 문제를 만드는 사람이에요. 이 게임에서는 직접 해 볼 수 있어요.']];
