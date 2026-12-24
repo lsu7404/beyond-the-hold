@@ -1,6 +1,6 @@
 // BEYOND THE HOLD service worker
-const CACHE='crux-v7.4';
-const CORE=['./','./index.html','./style.css?v=7.4','./game.js?v=7.4','./i18n.js?v=7.4','./manifest.json','./hero.webp','./shop.webp','./guide.webp','./holds.webp','./body.js?v=7.4','./env.js?v=7.4','./f-cx.woff2','./f-di-latin.woff2','./f-dn-latin.woff2','./f-b-latin.woff2','./icon37-192.png','./icon37-512.png'];
+const CACHE='crux-v7.5';
+const CORE=['./','./index.html','./style.css?v=7.5','./game.js?v=7.5','./i18n.js?v=7.5','./manifest.json','./hero.webp','./shop.webp','./guide.webp','./holds.webp','./body.js?v=7.5','./env.js?v=7.5','./f-cx.woff2','./f-di-latin.woff2','./f-dn-latin.woff2','./f-b-latin.woff2','./icon38-192.png','./icon38-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE).catch(()=>{})).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
